@@ -30,7 +30,7 @@ Lean 4.36.0, Mathlib v4.36.0.
 Design notes (limitations of this formalisation, stated plainly):
 
 * Test functions are plain functions `(Fin 4 → ℝ) → ℂ`, with
-  `IsTestFunction` requiring real smoothness (`ContDiff ℝ ⊤ f`) and
+  `IsWightmanTestFunction` requiring real smoothness (`ContDiff ℝ ⊤ f`) and
   compact support. Complex smoothness `ContDiff ℂ ⊤ f` cannot be used
   here: it would require a `NormedSpace ℂ (Fin 4 → ℝ)` instance, which
   does not exist, since the domain is a real vector space. Real
@@ -60,11 +60,11 @@ import Mathlib.Data.Matrix.Basic
 /-- Test functions: plain complex-valued functions on spacetime
 `Fin 4 → ℝ`. No subtype is used, so translating a test function is plain
 precomposition. -/
-abbrev TestFunction : Type := (Fin 4 → ℝ) → ℂ
+abbrev WightmanTestFunction : Type := (Fin 4 → ℝ) → ℂ
 
 /-- A test function is smooth (as a function of a real variable) and
 compactly supported. -/
-def IsTestFunction (f : TestFunction) : Prop :=
+def IsWightmanTestFunction (f : WightmanTestFunction) : Prop :=
   ContDiff ℝ ⊤ f ∧ HasCompactSupport f
 
 /-- A Poincaré transform: a spacetime translation `a` and a Lorentz
@@ -129,7 +129,7 @@ structure WightmanAxioms (H : Type*) [NormedAddCommGroup H] [InnerProductSpace �
   vacuum : H
   /-- W3 data: the fields, as a linear map from test functions to
   operators on `H`. Linearity in the test function is built in. -/
-  φ : TestFunction →ₗ[ℂ] (H →ₗ[ℂ] H)
+  φ : WightmanTestFunction →ₗ[ℂ] (H →ₗ[ℂ] H)
   /-- W5 data: the momentum operators, indexed by the spacetime
   direction `μ : Fin 4`. The Hamiltonian is `P 0`. -/
   P : Fin 4 → H →ₗ[ℂ] H
@@ -145,19 +145,19 @@ structure WightmanAxioms (H : Type*) [NormedAddCommGroup H] [InnerProductSpace �
   `U`-invariant vectors. -/
   W2 : ‖vacuum‖ = 1 ∧
     (∀ g : PoincareTransform, U g vacuum = vacuum) ∧
-    Dense ((Submodule.span ℂ (Set.range fun p : PoincareTransform × TestFunction =>
+    Dense ((Submodule.span ℂ (Set.range fun p : PoincareTransform × WightmanTestFunction =>
       U p.1 (φ p.2 vacuum)) : Set H)) ∧
     ∀ ψ : H, (∀ g : PoincareTransform, U g ψ = ψ) →
       ∃ c : ℂ, ‖c‖ = 1 ∧ ψ = c • vacuum
   /-- W3: the adjoint of `φ f` is `φ` of the conjugate test function,
   in the sense of the inner product; the domain is dense (here all
   of `H`, since each `φ f` is everywhere defined). -/
-  W3 : (∀ (f : TestFunction) (ψ χ : H),
+  W3 : (∀ (f : WightmanTestFunction) (ψ χ : H),
       (inner ℂ (φ f ψ) χ : ℂ) = (inner ℂ ψ (φ (fun x => star (f x)) χ) : ℂ)) ∧
     Dense (Set.univ : Set H)
   /-- W4: locality. When the supports of `f` and `g` are spacelike
   separated, the corresponding field operators commute. -/
-  W4 : ∀ f g : TestFunction,
+  W4 : ∀ f g : WightmanTestFunction,
     (∀ x y : Fin 4 → ℝ, f x ≠ 0 → g y ≠ 0 →
       0 < minkowskiForm (x - y) (x - y)) →
     (φ f).comp (φ g) = (φ g).comp (φ f)
@@ -173,7 +173,7 @@ structure WightmanAxioms (H : Type*) [NormedAddCommGroup H] [InnerProductSpace �
   /-- W6: the cluster property. Along a spacelike translation by
   `t • v`, the vacuum expectation of `φ f` followed by the translated
   `φ g` tends to the product of the separate vacuum expectations. -/
-  W6 : ∀ (f g : TestFunction) (v : Fin 4 → ℝ), 0 < minkowskiForm v v →
+  W6 : ∀ (f g : WightmanTestFunction) (v : Fin 4 → ℝ), 0 < minkowskiForm v v →
     Filter.Tendsto
       (fun t : ℝ => (inner ℂ vacuum ((φ f) ((φ (fun x => g (x - t • v))) vacuum)) : ℂ))
       Filter.atTop
@@ -196,13 +196,13 @@ structure QuantumYangMillsTheory (H : Type*) [NormedAddCommGroup H]
   /-- The unitary representation of the gauge group on `H`. -/
   gaugeRep : G → H ≃ₗᵢ[ℂ] H
   /-- The action of the gauge group on test functions. -/
-  gaugeAction : G → TestFunction → TestFunction
+  gaugeAction : G → WightmanTestFunction → WightmanTestFunction
   /-- The gauge action preserves the test-function property. -/
-  gaugeAction_preservesTest : ∀ (g : G) (f : TestFunction),
-    IsTestFunction f → IsTestFunction (gaugeAction g f)
+  gaugeAction_preservesTest : ∀ (g : G) (f : WightmanTestFunction),
+    IsWightmanTestFunction f → IsWightmanTestFunction (gaugeAction g f)
   /-- Gauge covariance of the fields: acting on the test function
   conjugates the field operator by the gauge representation. -/
-  gaugeCovariant : ∀ (g : G) (f : TestFunction),
+  gaugeCovariant : ∀ (g : G) (f : WightmanTestFunction),
     axioms.φ (gaugeAction g f) =
       (gaugeRep g).toLinearEquiv.toLinearMap.comp
         ((axioms.φ f).comp (gaugeRep g).symm.toLinearEquiv.toLinearMap)
