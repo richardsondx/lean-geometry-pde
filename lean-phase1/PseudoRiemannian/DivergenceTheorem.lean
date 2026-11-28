@@ -125,7 +125,7 @@ noncomputable def fromBox (x : Fin 4 → ℝ) : Spacetime :=
 /-- The coordinate maps are inverses on spacetime points. -/
 lemma fromBox_toBox (p : Spacetime) : fromBox (toBox p) = p := by
   obtain ⟨t, x⟩ := p
-  show (Fin.cons t ((EuclideanSpace.equiv (Fin 3) ℝ) x) 0,
+  show ((Fin.cons t ((EuclideanSpace.equiv (Fin 3) ℝ) x) : Fin 4 → ℝ) 0,
       (EuclideanSpace.equiv (Fin 3) ℝ).symm
         (Fin.tail (Fin.cons t ((EuclideanSpace.equiv (Fin 3) ℝ) x)))) = (t, x)
   rw [Fin.cons_zero, Fin.tail_cons, ContinuousLinearEquiv.symm_apply_apply]
@@ -138,6 +138,7 @@ lemma toBox_fromBox (x : Fin 4 → ℝ) : toBox (fromBox x) = x := by
   · intro i
     simp only [toBox, fromBox, Fin.cons_succ]
     rw [ContinuousLinearEquiv.apply_symm_apply]
+    rfl
 
 /-- A 4-tuple built by prepending a time coordinate corresponds to the
 spacetime point with that time and the given spatial part. -/
@@ -149,20 +150,23 @@ lemma fromBox_cons (c : ℝ) (y : Fin 3 → ℝ) :
 component `0` is the energy density `J⁰`, and component `i + 1` is the
 spatial current `Jⁱ`. -/
 noncomputable def boxCurrent (U : Spacetime → ℝ) : Fin 4 → (Fin 4 → ℝ) → ℝ :=
-  Fin.cons (fun x => energyDensity U (fromBox x))
+  @Fin.cons 3 (fun _ : Fin 4 => (Fin 4 → ℝ) → ℝ)
+    (fun x => energyDensity U (fromBox x))
     (fun i x => energyCurrent U i (fromBox x))
 
 /-- Component `0` of the box current is the energy density. -/
 lemma boxCurrent_zero (U : Spacetime → ℝ) (x : Fin 4 → ℝ) :
     boxCurrent U 0 x = energyDensity U (fromBox x) := by
-  show (Fin.cons (fun x => energyDensity U (fromBox x))
+  show (@Fin.cons 3 (fun _ : Fin 4 => (Fin 4 → ℝ) → ℝ)
+      (fun x => energyDensity U (fromBox x))
       (fun i x => energyCurrent U i (fromBox x))) 0 x = _
   rw [Fin.cons_zero]
 
 /-- Component `i + 1` of the box current is the `i`-th spatial current. -/
 lemma boxCurrent_succ (U : Spacetime → ℝ) (i : Fin 3) (x : Fin 4 → ℝ) :
     boxCurrent U i.succ x = energyCurrent U i (fromBox x) := by
-  show (Fin.cons (fun x => energyDensity U (fromBox x))
+  show (@Fin.cons 3 (fun _ : Fin 4 => (Fin 4 → ℝ) → ℝ)
+      (fun x => energyDensity U (fromBox x))
       (fun i x => energyCurrent U i (fromBox x))) i.succ x = _
   rw [Fin.cons_succ]
 
@@ -179,7 +183,7 @@ noncomputable def spatialFlux (U : Spacetime → ℝ) (a b : Fin 4 → ℝ) : �
   ∑ i : Fin 3, ((∫ y in Set.Icc (a ∘ Fin.succAbove i.succ) (b ∘ Fin.succAbove i.succ),
       energyCurrent U i (fromBox (Fin.insertNth i.succ (b i.succ) y))) -
     ∫ y in Set.Icc (a ∘ Fin.succAbove i.succ) (b ∘ Fin.succAbove i.succ),
-      energyCurrent U i (fromBox (Fin.insertNth i.succ (a i.succ) y))))
+      energyCurrent U i (fromBox (Fin.insertNth i.succ (a i.succ) y)))
 
 /-- The divergence theorem for a `C¹` vector field on a spacetime box,
 applied from Mathlib's
@@ -267,15 +271,14 @@ theorem energy_identity_box
       = ∫ x in Set.Icc a b, ∑ j, J' j x (Pi.single j 1) := by
     apply setIntegral_congr_fun measurableSet_Icc
     intro x hx
+    show dtU U (fromBox x) * waveOp U (fromBox x) = ∑ j, J' j x (Pi.single j 1)
     rw [← hdiv_id (fromBox x), ← hbox_div x hx]
   rw [hLHS, box_divergence_theorem hle (boxCurrent U) J' s hs hJcont hJdiff hJint,
     Fin.sum_univ_succ, timeFace_eq_energyOnBox U a b (b 0),
     timeFace_eq_energyOnBox U a b (a 0)]
+  -- `congr 1` closes the goal by definitional unfolding: the tail sum is
+  -- `spatialFlux` with `boxCurrent U i.succ` unfolding to the spatial current.
   congr 1
-  unfold spatialFlux
-  refine Finset.sum_congr rfl ?_
-  intro i _
-  rw [boxCurrent_succ]
 
 /-- Compact-support corollary: with vanishing boundary flux, and with the
 box large enough that the box energy is the whole-space energy at both

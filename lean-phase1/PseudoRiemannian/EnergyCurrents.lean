@@ -167,7 +167,7 @@ lemma fderiv_dtU_apply (hU : ContDiff ℝ 2 U) (p v : Spacetime) :
   have h := fderiv_clm_apply (𝕜 := ℝ) (c := fderiv ℝ U) (u := fun _ => timeDir) (x := p)
     hFc (differentiableAt_const timeDir)
   have h2 := congrArg (fun L : Spacetime →L[ℝ] ℝ => L v) h
-  have hconst : fderiv ℝ (fun _ : Spacetime => timeDir) p = 0 := fderiv_const timeDir
+  have hconst : fderiv ℝ (fun _ : Spacetime => timeDir) p = 0 := fderiv_const_apply timeDir
   rw [hconst] at h2
   simp only [ContinuousLinearMap.comp_zero, ContinuousLinearMap.zero_apply,
     ContinuousLinearMap.flip_apply, ContinuousLinearMap.add_apply, zero_add] at h2
@@ -183,7 +183,7 @@ lemma fderiv_dU_apply (hU : ContDiff ℝ 2 U) (p v : Spacetime) (i : Fin 3) :
     hFc (differentiableAt_const (spaceDir i))
   have h2 := congrArg (fun L : Spacetime →L[ℝ] ℝ => L v) h
   have hconst : fderiv ℝ (fun _ : Spacetime => spaceDir i) p = 0 :=
-    fderiv_const (spaceDir i)
+    fderiv_const_apply (spaceDir i)
   rw [hconst] at h2
   simp only [ContinuousLinearMap.comp_zero, ContinuousLinearMap.zero_apply,
     ContinuousLinearMap.flip_apply, ContinuousLinearMap.add_apply, zero_add] at h2
@@ -225,7 +225,7 @@ theorem divergence_identity (hU : ContDiff ℝ 2 U) (p : Spacetime) :
       + ∑ i, dU U i p * fderiv ℝ (fderiv ℝ U) p timeDir (spaceDir i) := by
     have hpow : ∀ i : Fin 3, DifferentiableAt ℝ (fun q => (dU U i q) ^ 2) p := by
       intro i
-      simpa only [pow_two] using (hBd i).mul (hBd i)
+      exact (hBd i).pow 2
     have hAd2 : DifferentiableAt ℝ (fun q => (dtU U q) ^ 2) p := hAd.pow 2
     have hBd2 : DifferentiableAt ℝ (fun q => ∑ i, (dU U i q) ^ 2) p := by
       apply DifferentiableAt.fun_sum
@@ -320,7 +320,7 @@ variable {U : Spacetime → ℝ}
 lemma fderiv_eq_zero_of_eventuallyEq_zero {q : Spacetime}
     (h : U =ᶠ[𝓝 q] (0 : Spacetime → ℝ)) : fderiv ℝ U q = 0 := by
   rw [h.fderiv_eq]
-  exact fderiv_const (0 : ℝ)
+  simp
 
 /-- Outside the uniform support set, the field is zero on a whole neighbourhood
 of the point. -/
@@ -328,7 +328,7 @@ lemma eventuallyEq_zero_of_not_mem {K : Set (EuclideanSpace ℝ (Fin 3))}
     (hK : IsCompact K) (hU0 : ∀ t x, x ∉ K → U (t, x) = 0)
     {t : ℝ} {x : EuclideanSpace ℝ (Fin 3)} (hx : x ∉ K) :
     U =ᶠ[𝓝 ((t, x) : Spacetime)] (0 : Spacetime → ℝ) := by
-  have hopen : IsOpen (Prod.snd ⁻¹' Kᶜ) := hK.isClosed.isOpen_compl.preimage continuous_snd
+  have hopen : IsOpen (Prod.snd ⁻¹' Kᶜ) := hK.isClosed.isOpen_compl.preimage (continuous_snd : Continuous (Prod.snd : Spacetime → EuclideanSpace ℝ (Fin 3)))
   filter_upwards [hopen.mem_nhds (show (t, x) ∈ Prod.snd ⁻¹' Kᶜ from hx)] with q hq
   exact hU0 q.1 q.2 hq
 
@@ -367,24 +367,24 @@ lemma fderiv_dtU_eq_zero_of_not_mem {K : Set (EuclideanSpace ℝ (Fin 3))}
     (hK : IsCompact K) (hU0 : ∀ t x, x ∉ K → U (t, x) = 0)
     {t : ℝ} {x : EuclideanSpace ℝ (Fin 3)} (hx : x ∉ K) :
     fderiv ℝ (fun q => dtU U q) (t, x) = 0 := by
-  have hopen : IsOpen (Prod.snd ⁻¹' Kᶜ) := hK.isClosed.isOpen_compl.preimage continuous_snd
+  have hopen : IsOpen (Prod.snd ⁻¹' Kᶜ) := hK.isClosed.isOpen_compl.preimage (continuous_snd : Continuous (Prod.snd : Spacetime → EuclideanSpace ℝ (Fin 3)))
   have hev : (fun q => dtU U q) =ᶠ[𝓝 ((t, x) : Spacetime)] (0 : Spacetime → ℝ) := by
     filter_upwards [hopen.mem_nhds (show (t, x) ∈ Prod.snd ⁻¹' Kᶜ from hx)] with q hq
     exact dtU_eq_zero_of_not_mem hK hU0 hq
   rw [hev.fderiv_eq]
-  exact fderiv_const (0 : ℝ)
+  simp
 
 /-- The derivative of each spatial derivative vanishes outside the support set. -/
 lemma fderiv_dU_eq_zero_of_not_mem {K : Set (EuclideanSpace ℝ (Fin 3))}
     (hK : IsCompact K) (hU0 : ∀ t x, x ∉ K → U (t, x) = 0)
     {t : ℝ} {x : EuclideanSpace ℝ (Fin 3)} (hx : x ∉ K) (i : Fin 3) :
     fderiv ℝ (fun q => dU U i q) (t, x) = 0 := by
-  have hopen : IsOpen (Prod.snd ⁻¹' Kᶜ) := hK.isClosed.isOpen_compl.preimage continuous_snd
+  have hopen : IsOpen (Prod.snd ⁻¹' Kᶜ) := hK.isClosed.isOpen_compl.preimage (continuous_snd : Continuous (Prod.snd : Spacetime → EuclideanSpace ℝ (Fin 3)))
   have hev : (fun q => dU U i q) =ᶠ[𝓝 ((t, x) : Spacetime)] (0 : Spacetime → ℝ) := by
     filter_upwards [hopen.mem_nhds (show (t, x) ∈ Prod.snd ⁻¹' Kᶜ from hx)] with q hq
     exact dU_eq_zero_of_not_mem hK hU0 hq i
   rw [hev.fderiv_eq]
-  exact fderiv_const (0 : ℝ)
+  simp
 
 /-- The wave operator vanishes outside the support set. -/
 lemma waveOp_eq_zero_of_not_mem {K : Set (EuclideanSpace ℝ (Fin 3))}
@@ -399,12 +399,12 @@ lemma dtEnergyDensity_eq_zero_of_not_mem {K : Set (EuclideanSpace ℝ (Fin 3))}
     (hK : IsCompact K) (hU0 : ∀ t x, x ∉ K → U (t, x) = 0)
     {t : ℝ} {x : EuclideanSpace ℝ (Fin 3)} (hx : x ∉ K) :
     dtEnergyDensity U (t, x) = 0 := by
-  have hopen : IsOpen (Prod.snd ⁻¹' Kᶜ) := hK.isClosed.isOpen_compl.preimage continuous_snd
+  have hopen : IsOpen (Prod.snd ⁻¹' Kᶜ) := hK.isClosed.isOpen_compl.preimage (continuous_snd : Continuous (Prod.snd : Spacetime → EuclideanSpace ℝ (Fin 3)))
   have hev : (fun q => energyDensity U q) =ᶠ[𝓝 ((t, x) : Spacetime)] (0 : Spacetime → ℝ) := by
     filter_upwards [hopen.mem_nhds (show (t, x) ∈ Prod.snd ⁻¹' Kᶜ from hx)] with q hq
     exact energyDensity_eq_zero_of_not_mem hK hU0 hq
   have h := hev.fderiv_eq
-  have h0 : fderiv ℝ (0 : Spacetime → ℝ) (t, x) = 0 := fderiv_const (0 : ℝ)
+  have h0 : fderiv ℝ (0 : Spacetime → ℝ) (t, x) = 0 := by simp
   show fderiv ℝ (fun q => energyDensity U q) (t, x) timeDir = 0
   rw [h, h0]
   exact ContinuousLinearMap.zero_apply _
@@ -413,7 +413,7 @@ lemma dtEnergyDensity_eq_zero_of_not_mem {K : Set (EuclideanSpace ℝ (Fin 3))}
 lemma divCurrent_eq_zero_of_not_mem {K : Set (EuclideanSpace ℝ (Fin 3))}
     (hK : IsCompact K) (hU0 : ∀ t x, x ∉ K → U (t, x) = 0)
     {t : ℝ} {x : EuclideanSpace ℝ (Fin 3)} (hx : x ∉ K) : divCurrent U (t, x) = 0 := by
-  have hopen : IsOpen (Prod.snd ⁻¹' Kᶜ) := hK.isClosed.isOpen_compl.preimage continuous_snd
+  have hopen : IsOpen (Prod.snd ⁻¹' Kᶜ) := hK.isClosed.isOpen_compl.preimage (continuous_snd : Continuous (Prod.snd : Spacetime → EuclideanSpace ℝ (Fin 3)))
   have hev : ∀ i : Fin 3, (fun q => energyCurrent U i q) =ᶠ[𝓝 ((t, x) : Spacetime)]
       (0 : Spacetime → ℝ) := by
     intro i
@@ -425,13 +425,13 @@ lemma divCurrent_eq_zero_of_not_mem {K : Set (EuclideanSpace ℝ (Fin 3))}
   apply Finset.sum_eq_zero
   intro i _
   have h := (hev i).fderiv_eq
-  have h0 : fderiv ℝ (0 : Spacetime → ℝ) (t, x) = 0 := fderiv_const (0 : ℝ)
+  have h0 : fderiv ℝ (0 : Spacetime → ℝ) (t, x) = 0 := by simp
   show fderiv ℝ (fun q => energyCurrent U i q) (t, x) (spaceDir i) = 0
   rw [h, h0]
   exact ContinuousLinearMap.zero_apply _
 
 /-- Compact support from a support inclusion into a compact set. -/
-lemma hasCompactSupport_of_support_subset {X : Type*} [TopologicalSpace X]
+lemma hasCompactSupport_of_support_subset {X : Type*} [TopologicalSpace X] [T2Space X]
     {f : X → ℝ} {K : Set X} (hK : IsCompact K)
     (h : Function.support f ⊆ K) : HasCompactSupport f :=
   hK.of_isClosed_subset (isClosed_tsupport f) (closure_minimal h hK.isClosed)
@@ -488,14 +488,14 @@ lemma hasCompactSupport_divSummand_slice (hK : UniformlyCompactlySupported U) (t
   by_contra hxK
   exact hx (by
     have hopen : IsOpen (Prod.snd ⁻¹' Kᶜ) :=
-      hKc.isClosed.isOpen_compl.preimage continuous_snd
+      hKc.isClosed.isOpen_compl.preimage (continuous_snd : Continuous (Prod.snd : Spacetime → EuclideanSpace ℝ (Fin 3)))
     have hev : (fun q => energyCurrent U i q) =ᶠ[𝓝 ((t, x) : Spacetime)] (0 : Spacetime → ℝ) := by
       filter_upwards [hopen.mem_nhds (show (t, x) ∈ Prod.snd ⁻¹' Kᶜ from hxK)] with q hq
       unfold energyCurrent
       rw [dtU_eq_zero_of_not_mem hKc hU0 hq]
       simp
     have h := hev.fderiv_eq
-    have h0 : fderiv ℝ (0 : Spacetime → ℝ) (t, x) = 0 := fderiv_const (0 : ℝ)
+    have h0 : fderiv ℝ (0 : Spacetime → ℝ) (t, x) = 0 := by simp
     show fderiv ℝ (fun q => energyCurrent U i q) (t, x) (spaceDir i) = 0
     rw [h, h0]
     exact ContinuousLinearMap.zero_apply _)
@@ -546,15 +546,13 @@ lemma continuous_waveOp_slice (hU : ContDiff ℝ 2 U) (t : ℝ) :
   show Continuous fun x => (fderiv ℝ (fun q => dtU U q) (t, x)) timeDir
       - ∑ i, (fderiv ℝ (fun q => dU U i q) (t, x)) (spaceDir i)
   refine Continuous.sub ((hA.comp h2).clm_apply continuous_const) ?_
-  have h3 : (fun x => ∑ i, (fderiv ℝ (fun q => dU U i q) (t, x)) (spaceDir i))
-      = fun x => (fderiv ℝ (fun q => dU U 0 q) (t, x)) (spaceDir 0)
-          + (fderiv ℝ (fun q => dU U 1 q) (t, x)) (spaceDir 1)
-          + (fderiv ℝ (fun q => dU U 2 q) (t, x)) (spaceDir 2) :=
-    funext fun x => Fin.sum_univ_three _
-  rw [h3]
-  exact (((hB 0 |>.comp h2).clm_apply continuous_const).add
-    ((hB 1 |>.comp h2).clm_apply continuous_const)).add
-    ((hB 2 |>.comp h2).clm_apply continuous_const)
+  have hsum : Continuous fun x =>
+      ∑ i, (fderiv ℝ (fun q => dU U i q) (t, x)) (spaceDir i) := by
+    simp only [Fin.sum_univ_three]
+    exact (((hB 0 |>.comp h2).clm_apply continuous_const).add
+      ((hB 1 |>.comp h2).clm_apply continuous_const)).add
+      ((hB 2 |>.comp h2).clm_apply continuous_const)
+  exact hsum
 
 /-- The divergence of the current is continuous in the spatial variable at
 fixed time. -/
@@ -757,7 +755,7 @@ lemma hasCompactSupport_sliceFun (hK : UniformlyCompactlySupported U) (t : ℝ) 
         exact hKe ⟨x₀ + r • EuclideanSpace.single i 1, hx⟩)]
       simp
     rw [hzero]
-    exact hasCompactSupport_zero
+    exact HasCompactSupport.zero
 
 /-- The spatial integral of one divergence summand vanishes. -/
 lemma integral_divSummand_eq_zero (hU : ContDiff ℝ 2 U)
@@ -780,7 +778,8 @@ lemma integral_divSummand_eq_zero (hU : ContDiff ℝ 2 U)
       = ∫ y : Fin 3 → ℝ,
         fderiv ℝ (fun q => energyCurrent U i q) (t, WithLp.toLp 2 y) (spaceDir i) := by
     exact (volume_preserving_piFinSuccAbove (fun _ : Fin 3 => ℝ) i).symm.integral_comp'
-      (hg_cont.comp PiLp.continuous_toLp).aestronglyMeasurable
+      (hg_cont.comp (PiLp.continuous_toLp :
+        Continuous (WithLp.toLp 2 : (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3)))).aestronglyMeasurable
   have hH_int : Integrable (fun z : ℝ × (Fin 2 → ℝ) =>
         fderiv ℝ (fun q => energyCurrent U i q)
           (t, WithLp.toLp 2 ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin 3 => ℝ) i).symm z))
@@ -803,7 +802,8 @@ lemma integral_divSummand_eq_zero (hU : ContDiff ℝ 2 U)
         = ∫ s : ℝ, deriv (sliceFun U t i (WithLp.toLp 2 (Fin.insertNth i 0 y))) s := by
       apply integral_congr_ae
       filter_upwards with s
-      rw [MeasurableEquiv.piFinSuccAbove_symm_apply, toLp_insertNth]
+      conv_lhs => rw [MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNthEquiv_apply,
+        toLp_insertNth]
       exact (deriv_sliceFun hU t i (WithLp.toLp 2 (Fin.insertNth i 0 y)) s).symm
     rw [hinner]
     exact integral_deriv_eq_zero_of_compactSupport
