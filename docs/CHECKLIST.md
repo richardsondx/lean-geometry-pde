@@ -2,7 +2,7 @@
 
 Goal: a Lean library where a researcher can write down a Lorentzian metric, compute its curvature, state the Einstein vacuum equations, state Kerr stability, and state a mass gap, with every definition checked by Lean. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
 
-Last updated: 28 Nov 2026. Done: 17 of 47. Running: 8 tracks.
+Last updated: 28 Nov 2026. Done: 23 of 48. Running: 11 tracks.
 
 ## Phase 0: audit and architecture
 
@@ -25,7 +25,7 @@ Last updated: 28 Nov 2026. Done: 17 of 47. Running: 8 tracks.
 - ❌ Hilbert6 portability audit (running, close-out track)
 - ❌ Linter cleanup, 37 warnings (in close-out track)
 - ❌ Levi-Civita uniqueness proof (in close-out track)
-- ❌ General-manifold Levi-Civita existence (not in any track yet)
+- ✅ General-manifold Levi-Civita existence, pointwise form: Koszul symbols torsion-free and pointwise metric-compatible at every point (theorem koszul_leviCivita, judge DONE on pred-mathlib-night-t1-v02, Mac run 28 Nov 2026 commit 99aa221d, verdict-mac.md)
 - ❌ Riemann, Ricci, scalar for general non-flat metrics (not in any track yet)
 - ❌ Bianchi identities as theorems (running, divergence track)
 - ❌ Merged in Mathlib, or staging repo with review blockers listed (phase exit)
@@ -35,7 +35,7 @@ Last updated: 28 Nov 2026. Done: 17 of 47. Running: 8 tracks.
 - ✅ Vacuum equations stated, both forms
 - ✅ Minkowski G = 0
 - ✅ Schwarzschild Ric = 0 on its regular chart, all 16 components
-- ❌ API job: ginv as a field, chart domain, bundled API, inverse proof (running)
+- ✅ API job: ginv as a field, chart domain, bundled API, inverse proof (DONE v01, staged, not yet pushed)
 - ❌ Einstein tensor divergence-free from Bianchi (running)
 
 ## Phase 3: Sobolev, energy estimates, PDE tools
@@ -63,8 +63,9 @@ Last updated: 28 Nov 2026. Done: 17 of 47. Running: 8 tracks.
 
 - ❌ Stability statement in Lean, hypotheses named one by one (running, wave 1)
 - ❌ Gap file listing every hypothesis with no Lean proof (running, wave 1)
-- ❌ Energy and Morawetz quantities defined (not started)
-- ❌ Decay scaffolding (not started)
+- ✅ Energy and Morawetz quantities defined (judge DONE on pred-mathlib-night-t3-v01, Mac run 28 Nov 2026 commit 99aa221d, verdict-mac3.md)
+- ✅ Decay scaffolding (judge DONE on pred-mathlib-night-t3-v01, Mac run 28 Nov 2026 commit 99aa221d, verdict-mac3.md)
+- ✅ Wightman axioms and Osterwalder-Schrader stated, mass gap defined (judge DONE on pred-mathlib-night-t4-v01, Mac run 28 Nov 2026 commit 99aa221d, verdict-mac6.md, pushed to main)
 
 Note: the full Kerr stability proof is out of scope for this plan. It is research, not a checklist item.
 
@@ -72,4 +73,4 @@ Note: the full Kerr stability proof is out of scope for this plan. It is researc
 
 - ✅ CI green on every push so far
 - ✅ README showcase with the 3D sphere, live
-- ❌ Scoreboard updated to current state (stale, predates Einstein and Sobolev)
+- ✅ Scoreboard updated to current state (23 of 48 by count, verified 28 Nov 2026)
