@@ -122,7 +122,7 @@ theorem radialWeight_mono : MonotoneOn radialWeight (Set.Ici 0) := by
   have h1 : (0 : ℝ) < 1 + a := by linarith
   have h2 : (0 : ℝ) < 1 + b := by linarith
   unfold radialWeight
-  rw [div_le_div_iff h1 h2]
+  rw [div_le_div_iff₀ h1 h2]
   nlinarith [hab]
 
 /-- The Morawetz functional: the derivative components of `x`, weighted by
@@ -182,7 +182,7 @@ def morawetzDensity (r : ℝ) (g : Fin n → ℝ) : ℝ :=
 theorem morawetzDensity_nonneg (r : ℝ) (g : Fin n → ℝ) (hr : 0 ≤ r) :
     0 ≤ morawetzDensity r g := by
   unfold morawetzDensity
-  exact mul_nonneg (radialWeight_nonneg hr)
+  exact mul_nonneg (radialWeight_nonneg r hr)
     (Finset.sum_nonneg fun i _ => sq_nonneg _)
 
 /-- The Morawetz density is bounded by the unweighted sum for `r ≥ 0`, since
