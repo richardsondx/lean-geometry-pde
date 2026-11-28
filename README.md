@@ -2,7 +2,7 @@
 
 [![Lean](https://github.com/richardsondx/lean-geometry-pde/actions/workflows/lean.yml/badge.svg)](https://github.com/richardsondx/lean-geometry-pde/actions/workflows/lean.yml)
 
-Part of **Physics in Lean**, a series of Mathlib libraries for physics and astrophysics. Each library in the series is named `lean-<topic>`: this one is geometry and PDE, the next is Yang-Mills and quantum field theory.
+Part of **Physics in Lean**, a series of Mathlib libraries for physics and astrophysics. Each library in the series is named `lean-<topic>`: this one is geometry and PDE.
 
 Lean infrastructure for Lorentzian geometry and PDE.
 
