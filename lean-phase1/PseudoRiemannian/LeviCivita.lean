@@ -56,6 +56,24 @@ def IsMetricCompatible (n : ℕ) (g : (Fin n → ℝ) → Fin n → Fin n → �
   ∀ x i j k, fderiv ℝ (fun y => g y i j) x (Pi.single k 1) =
     ∑ l, (Γ l k i * g x l j + Γ l k j * g x i l)
 
+/-- Field-valued metric compatibility: the same coordinate identity, but the
+connection is a field `Γ x` that may vary with the point `x`. The old
+`IsMetricCompatible` cannot state compatibility for a non-constant
+connection such as Kerr's, since it takes one fixed `Γ`; this version can.
+At each point `x` the identity uses `Γ x`. -/
+def IsMetricCompatibleField (n : ℕ) (g : (Fin n → ℝ) → Fin n → Fin n → ℝ)
+    (Γ : (Fin n → ℝ) → ChristoffelSymbols n) : Prop :=
+  ∀ x i j k, fderiv ℝ (fun y => g y i j) x (Pi.single k 1) =
+    ∑ l, (Γ x l k i * g x l j + Γ x l k j * g x i l)
+
+/-- The old fixed-`Γ` version is the special case of the field-valued one
+for a constant `Γ` field. -/
+theorem isMetricCompatible_iff_field_const {n : ℕ}
+    (g : (Fin n → ℝ) → Fin n → Fin n → ℝ) (Γ : ChristoffelSymbols n) :
+    IsMetricCompatible n g Γ ↔
+      IsMetricCompatibleField n g (fun _ => Γ) :=
+  Iff.rfl
+
 /-- The flat Christoffel symbols: `Γ = 0` at every point. -/
 def flatChristoffel (n : ℕ) : (Fin n → ℝ) → ChristoffelSymbols n :=
   fun _ _ _ _ => 0
@@ -118,6 +136,25 @@ noncomputable def scalarCurvature (n : ℕ)
     (ginv : Fin n → Fin n → ℝ) (x : Fin n → ℝ) : ℝ :=
   ∑ j, ∑ l, ginv j l * ricciComponents n Γ x j l
 
+/-- Field-valued scalar curvature: the metric trace of Ricci with an
+inverse-metric field `ginv x` that may vary with the point. -/
+noncomputable def scalarCurvatureField (n : ℕ)
+    (Γ : (Fin n → ℝ) → ChristoffelSymbols n)
+    (ginv : (Fin n → ℝ) → Fin n → Fin n → ℝ) (x : Fin n → ℝ) : ℝ :=
+  ∑ j, ∑ l, ginv x j l * ricciComponents n Γ x j l
+
+/-- The old fixed-`ginv` scalar curvature is the special case of the
+field-valued one for a constant `ginv` field. -/
+theorem scalarCurvature_eq_field_const (n : ℕ)
+    (Γ : (Fin n → ℝ) → ChristoffelSymbols n)
+    (ginv : Fin n → Fin n → ℝ) (x : Fin n → ℝ) :
+    scalarCurvature n Γ ginv x =
+      scalarCurvatureField n Γ (fun _ => ginv) x :=
+  rfl
+
 /-- Inverse Minkowski components: diagonal `(-1, 1, 1, 1)`. -/
 noncomputable def minkowskiInverseComponents : Fin 4 → Fin 4 → ℝ :=
   fun i j => if i = j then (if (i : ℕ) = 0 then -1 else 1) else 0
+
+#print axioms isMetricCompatible_iff_field_const
+#print axioms scalarCurvature_eq_field_const
