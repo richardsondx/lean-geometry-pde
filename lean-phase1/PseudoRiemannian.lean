@@ -1,5 +1,6 @@
 import PseudoRiemannian.Metric
 import PseudoRiemannian.LeviCivita
+import PseudoRiemannian.GeneralLeviCivita
 import PseudoRiemannian.MinkowskiTest
 import PseudoRiemannian.SphereTest
 import PseudoRiemannian.Showcase
