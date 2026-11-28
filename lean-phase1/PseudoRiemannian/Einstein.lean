@@ -29,6 +29,9 @@ research result.
 What is NOT proved here: divergence-free of the Einstein tensor from the
 Bianchi identities (Queued: it needs general Bianchi machinery that does not
 exist yet), a general manifold Einstein tensor, and no Kerr content.
+The bundled API that fixes the `ginv`-outside-the-quantifier gap lives in
+`PseudoRiemannian.EinsteinBundle`: `CoordinateMetricData`, the Schwarzschild
+chart, `schwarzschild_mul_ginv`, and the bundled Schwarzschild vacuum instance.
 
 Lean 4.36.0, Mathlib v4.36.0. Signature lock: (p, q) = (3, 1), (-, +, +, +).
 Coordinate order for Schwarzschild: (t, r, theta, phi) = indices 0, 1, 2, 3.
