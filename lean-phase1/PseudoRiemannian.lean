@@ -9,3 +9,4 @@ import PseudoRiemannian.Einstein
 import PseudoRiemannian.SobolevSlice
 import PseudoRiemannian.Morawetz
 import PseudoRiemannian.DecayScaffolding
+import PseudoRiemannian.Wightman
