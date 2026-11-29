@@ -2,7 +2,7 @@
 
 Goal: a Lean library where a researcher can write down a Lorentzian metric, compute its curvature, state the Einstein vacuum equations, state Kerr stability, and state a mass gap, with every definition checked by Lean. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
 
-Last updated: 28 Nov 2026. Done: 26 of 48. Running: 11 tracks.
+Last updated: 29 Nov 2026. Done: 32 of 48. Running: 3 tracks.
 
 ## Phase 0: audit and architecture
 
@@ -19,15 +19,15 @@ Last updated: 28 Nov 2026. Done: 26 of 48. Running: 11 tracks.
 - ✅ 2D Minkowski showcase, determinant -1, Lean and Python agree
 - ✅ Sphere test, spherical form, discriminating (deleting the key term breaks the build)
 - ❌ Compiled indefinite Levi-Civita example (running, close-out track)
-- ❌ Step 0 import check (running, close-out track)
+- ✅ Step 0 import check (running, close-out track) (ImportCheck exit 0, 29 Nov 2026; judge C1 PASS on pred-mathlib-geometry-phase1-closeout-v01)
 - ❌ Scoped-instances decision (running, close-out track)
 - ❌ Migration build on v4.36.0 (running, close-out track)
 - ❌ Hilbert6 portability audit (running, close-out track)
 - ❌ Linter cleanup, 37 warnings (in close-out track)
 - ❌ Levi-Civita uniqueness proof (in close-out track)
 - ✅ General-manifold Levi-Civita existence, pointwise form: Koszul symbols torsion-free and pointwise metric-compatible at every point (theorem koszul_leviCivita, judge DONE on pred-mathlib-night-t1-v02, Mac run 28 Nov 2026 commit 99aa221d, verdict-mac.md)
-- ❌ Riemann, Ricci, scalar for general non-flat metrics (not in any track yet)
-- ❌ Bianchi identities as theorems (running, divergence track)
+- ✅ Riemann, Ricci, scalar for general non-flat metrics (judge DONE on pred-mathlib-geometry-phase3-general-curvature-v01, 29 Nov 2026; sphere witness R^0_101 = 1/2 from the metric, Ricci symmetry proved)
+- ✅ Bianchi identities as theorems (running, divergence track) (Divergence-v02.lean exit 0, 29 Nov 2026, 0 errors, no sorryAx)
 - ❌ Merged in Mathlib, or staging repo with review blockers listed (phase exit)
 
 ## Phase 2: Einstein equations and Ricci flat
@@ -36,7 +36,7 @@ Last updated: 28 Nov 2026. Done: 26 of 48. Running: 11 tracks.
 - ✅ Minkowski G = 0
 - ✅ Schwarzschild Ric = 0 on its regular chart, all 16 components
 - ✅ API job: ginv as a field, chart domain, bundled API, inverse proof (DONE v01, staged, not yet pushed)
-- ❌ Einstein tensor divergence-free from Bianchi (running)
+- ✅ Einstein tensor divergence-free from Bianchi (running) (proved in Divergence-v02.lean, same run, axioms only propext, Classical.choice, Quot.sound)
 
 ## Phase 3: Sobolev, energy estimates, PDE tools
 
@@ -61,8 +61,8 @@ Last updated: 28 Nov 2026. Done: 26 of 48. Running: 11 tracks.
 
 ## Phase 5: decay and stability scaffolding
 
-- ❌ Stability statement in Lean, hypotheses named one by one (running, wave 1)
-- ❌ Gap file listing every hypothesis with no Lean proof (running, wave 1)
+- ✅ Stability statement in Lean, hypotheses named one by one (running, wave 1) (exit 0, 29 Nov 2026, axioms only propext, Classical.choice, Quot.sound)
+- ✅ Gap file listing every hypothesis with no Lean proof (running, wave 1) (same run, 29 Nov 2026)
 - ✅ Energy and Morawetz quantities defined (judge DONE on pred-mathlib-night-t3-v01, Mac run 28 Nov 2026 commit 99aa221d, verdict-mac3.md)
 - ✅ Decay scaffolding (judge DONE on pred-mathlib-night-t3-v01, Mac run 28 Nov 2026 commit 99aa221d, verdict-mac3.md)
 - ✅ Wightman axioms and Osterwalder-Schrader stated, mass gap defined (judge DONE on pred-mathlib-night-t4-v01, Mac run 28 Nov 2026 commit 99aa221d, verdict-mac6.md, pushed to main)

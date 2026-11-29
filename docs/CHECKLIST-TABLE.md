@@ -1,6 +1,6 @@
 # Checklist table: build the geometry and PDE layer Mathlib lacks
 
-Source: docs/CHECKLIST.md, live fetch 28 Nov 2026. Every row maps in order to one checklist bullet. Done: 26 of 48. Remaining: 22 of 48. Last updated: 28 Nov 2026. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
+Source: docs/CHECKLIST.md, live fetch 29 Nov 2026. Every row maps in order to one checklist bullet. Done: 32 of 48. Remaining: 16 of 48. Last updated: 29 Nov 2026. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
 
 ## Phase 0: audit and architecture
 
@@ -21,15 +21,15 @@ Source: docs/CHECKLIST.md, live fetch 28 Nov 2026. Every row maps in order to on
 | 2D Minkowski showcase | Determinant -1, Lean and Python agree | Done |
 | Sphere test | Spherical form, discriminating | Done |
 | Compiled indefinite Levi-Civita example | Running, close-out track | Remaining |
-| Step 0 import check | Running, close-out track | Remaining |
+| Step 0 import check | Running, close-out track (ImportCheck exit 0, 29 Nov 2026; judge C1 PASS on pred-mathlib-geometry-phase1-closeout-v01) | Done |
 | Scoped-instances decision | Running, close-out track | Remaining |
 | Migration build on v4.36.0 | Running, close-out track | Remaining |
 | Hilbert6 portability audit | Running, close-out track | Remaining |
 | Linter cleanup | 37 warnings, in close-out track | Remaining |
 | Levi-Civita uniqueness proof | In close-out track | Remaining |
 | General-manifold Levi-Civita existence | Pointwise form, judge DONE 28 Nov 2026 | Done |
-| Riemann, Ricci, scalar for general non-flat metrics | Not in any track yet | Remaining |
-| Bianchi identities as theorems | Running, divergence track | Remaining |
+| Riemann, Ricci, scalar for general non-flat metrics | Not in any track yet (judge DONE on pred-mathlib-geometry-phase3-general-curvature-v01, 29 Nov 2026; sphere witness R^0_101 = 1/2 from the metric, Ricci symmetry proved) | Done |
+| Bianchi identities as theorems | Running, divergence track (Divergence-v02.lean exit 0, 29 Nov 2026, 0 errors, no sorryAx) | Done |
 | Merged in Mathlib | Or staging repo with review blockers listed, phase exit | Remaining |
 
 ## Phase 2: Einstein equations and Ricci flat
@@ -40,7 +40,7 @@ Source: docs/CHECKLIST.md, live fetch 28 Nov 2026. Every row maps in order to on
 | Minkowski G = 0 | Einstein tensor vanishes on Minkowski | Done |
 | Schwarzschild Ric = 0 | On its regular chart, all 16 components | Done |
 | API job | ginv as a field, chart domain, bundled API, inverse proof, DONE v01, staged, not yet pushed | Done |
-| Einstein tensor divergence-free from Bianchi | Running | Remaining |
+| Einstein tensor divergence-free from Bianchi | Running (proved in Divergence-v02.lean, same run, axioms only propext, Classical.choice, Quot.sound) | Done |
 
 ## Phase 3: Sobolev, energy estimates, PDE tools
 
@@ -71,8 +71,8 @@ Source: docs/CHECKLIST.md, live fetch 28 Nov 2026. Every row maps in order to on
 
 | Item | What it is | Status |
 | --- | --- | --- |
-| Stability statement in Lean | Hypotheses named one by one, running, wave 1 | Remaining |
-| Gap file | Lists every hypothesis with no Lean proof, running, wave 1 | Remaining |
+| Stability statement in Lean | Hypotheses named one by one, running, wave 1 (exit 0, 29 Nov 2026, axioms only propext, Classical.choice, Quot.sound) | Done |
+| Gap file | Lists every hypothesis with no Lean proof, running, wave 1 (same run, 29 Nov 2026) | Done |
 | Energy and Morawetz quantities defined | Judge DONE 28 Nov 2026 | Done |
 | Decay scaffolding | Judge DONE 28 Nov 2026 | Done |
 | Wightman axioms and Osterwalder-Schrader stated | Mass gap defined, judge DONE 28 Nov 2026 | Done |
