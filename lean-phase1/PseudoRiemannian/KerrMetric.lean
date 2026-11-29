@@ -3812,6 +3812,658 @@ theorem kerrChristoffelClosed_fun_221 (M a : ℝ) (x : Fin 4 → ℝ) :
   rw [kerrChristoffelClosed_symm]
   exact congrFun (kerrChristoffelClosed_fun_212 M a y) y
 
+/-- `∂_θ Γ^3_{23}`, simplified to three terms. -/
+theorem fderiv_323_theta (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
+    {x : Fin 4 → ℝ} (hx : IsKerrChartPoint M a x) :
+    fderiv ℝ (fun y => (Real.sin (y 2) * Real.cos (y 2))
+        * ((4 * M ^ 2 * a ^ 2) * (y 1) ^ 2 * (Real.sin ^ 2) (y 2)
+            * (Sigma a (y 1) (y 2) + a ^ 2 * (Real.sin ^ 2) (y 2))
+            + (Delta M a (y 1) - a ^ 2 * (Real.sin ^ 2) (y 2))
+              * (((2 * M * a ^ 2 * y 1) * (Sigma a (y 1) (y 2) + a ^ 2 * (Real.sin ^ 2) (y 2))
+                  * (Real.sin ^ 2) (y 2)
+                  + ((y 1) ^ 2 + a ^ 2) * (Sigma a (y 1) (y 2) * Sigma a (y 1) (y 2)))
+                + (2 * M * a ^ 2 * y 1) * (Real.sin ^ 2) (y 2) * Sigma a (y 1) (y 2))) /
+        (((Sigma a (y 1) (y 2) * (Sigma a (y 1) (y 2) * Sigma a (y 1) (y 2)))
+          * Delta M a (y 1)) * (Real.sin ^ 2) (y 2)))
+      x (Pi.single 2 1)
+      = -(1 / (Real.sin (x 2)) ^ 2)
+        + (2 * M * (x 1) * a ^ 2 *
+            ((Real.cos (x 2)) ^ 2 - (Real.sin (x 2)) ^ 2)) /
+            (Sigma a (x 1) (x 2)) ^ 2
+        + (8 * M * (x 1) * a ^ 4 *
+            (Real.sin (x 2)) ^ 2 * (Real.cos (x 2)) ^ 2) /
+            (Sigma a (x 1) (x 2)) ^ 3 := by
+  have hSig : Sigma a (x 1) (x 2) ≠ 0 := sigma_ne_zero_of_chart hM ha hx
+  have hDel : Delta M a (x 1) ≠ 0 := delta_ne_zero_of_chart hM ha hx
+  have hsin : Real.sin (x 2) ≠ 0 := hx.2
+  have hU1 := (((hasFDerivAt_sq_coord (m := 1) (x := x)).const_mul (4 * M ^ 2 * a ^ 2)).mul
+    (hasFDerivAt_sin_sq_coord (x := x))).mul (hasFDerivAt_S2 a (x := x))
+  have hU2 := (hasFDerivAt_Dm M a (x := x)).mul (hasFDerivAt_V M a (x := x))
+  have hdiv : HasFDerivAt (fun y => (Real.sin (y 2) * Real.cos (y 2))
+        * ((4 * M ^ 2 * a ^ 2) * (y 1) ^ 2 * (Real.sin ^ 2) (y 2)
+            * (Sigma a (y 1) (y 2) + a ^ 2 * (Real.sin ^ 2) (y 2))
+            + (Delta M a (y 1) - a ^ 2 * (Real.sin ^ 2) (y 2))
+              * (((2 * M * a ^ 2 * y 1) * (Sigma a (y 1) (y 2) + a ^ 2 * (Real.sin ^ 2) (y 2))
+                  * (Real.sin ^ 2) (y 2)
+                  + ((y 1) ^ 2 + a ^ 2) * (Sigma a (y 1) (y 2) * Sigma a (y 1) (y 2)))
+                + (2 * M * a ^ 2 * y 1) * (Real.sin ^ 2) (y 2) * Sigma a (y 1) (y 2))) /
+        (((Sigma a (y 1) (y 2) * (Sigma a (y 1) (y 2) * Sigma a (y 1) (y 2)))
+          * Delta M a (y 1)) * (Real.sin ^ 2) (y 2))) _ x :=
+    hasFDerivAt_div ((hasFDerivAt_sin_cos_coord (x := x)).mul (hU1.add hU2))
+      (hasFDerivAt_sigmaCubDeltaS2 M a (x := x))
+      (mul_ne_zero (mul_ne_zero (mul_ne_zero hSig (mul_ne_zero hSig hSig)) hDel)
+        (pow_ne_zero 2 hsin))
+  rw [hdiv.fderiv]
+  simp [ContinuousLinearMap.toSpanSingleton_apply] <;>
+    field_simp [hSig, hDel, hsin] <;>
+    simp only [Sigma, Delta, Real.cos_sq] <;> ring
+/-- The closed symbol `Γ^2_{21}` equals `Γ^2_{12}` as a function. -/
+theorem kerrChristoffelClosed_fun_221_eq_212 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 2 2 1)
+      = (fun y => kerrChristoffelClosed M a y 2 1 2) := by
+  funext y
+  exact kerrChristoffelClosed_symm M a y 2 2 1
+/-- The closed symbol `Γ^0_{00}` is zero. -/
+theorem kerrChristoffelClosed_fun_000 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 0 0 0)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{03}` is zero. -/
+theorem kerrChristoffelClosed_fun_003 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 0 0 3)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{11}` is zero. -/
+theorem kerrChristoffelClosed_fun_011 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 0 1 1)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{12}` is zero. -/
+theorem kerrChristoffelClosed_fun_012 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 0 1 2)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{21}` is zero. -/
+theorem kerrChristoffelClosed_fun_021 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 0 2 1)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{22}` is zero. -/
+theorem kerrChristoffelClosed_fun_022 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 0 2 2)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{30}` is zero. -/
+theorem kerrChristoffelClosed_fun_030 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 0 3 0)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{33}` is zero. -/
+theorem kerrChristoffelClosed_fun_033 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 0 3 3)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{01}` is zero. -/
+theorem kerrChristoffelClosed_fun_101 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 1 0 1)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{02}` is zero. -/
+theorem kerrChristoffelClosed_fun_102 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 1 0 2)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{10}` is zero. -/
+theorem kerrChristoffelClosed_fun_110 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 1 1 0)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{13}` is zero. -/
+theorem kerrChristoffelClosed_fun_113 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 1 1 3)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{20}` is zero. -/
+theorem kerrChristoffelClosed_fun_120 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 1 2 0)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{23}` is zero. -/
+theorem kerrChristoffelClosed_fun_123 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 1 2 3)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{31}` is zero. -/
+theorem kerrChristoffelClosed_fun_131 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 1 3 1)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{32}` is zero. -/
+theorem kerrChristoffelClosed_fun_132 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 1 3 2)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{01}` is zero. -/
+theorem kerrChristoffelClosed_fun_201 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 2 0 1)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{02}` is zero. -/
+theorem kerrChristoffelClosed_fun_202 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 2 0 2)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{10}` is zero. -/
+theorem kerrChristoffelClosed_fun_210 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 2 1 0)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{13}` is zero. -/
+theorem kerrChristoffelClosed_fun_213 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 2 1 3)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{20}` is zero. -/
+theorem kerrChristoffelClosed_fun_220 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 2 2 0)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{23}` is zero. -/
+theorem kerrChristoffelClosed_fun_223 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 2 2 3)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{31}` is zero. -/
+theorem kerrChristoffelClosed_fun_231 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 2 3 1)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{32}` is zero. -/
+theorem kerrChristoffelClosed_fun_232 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 2 3 2)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{00}` is zero. -/
+theorem kerrChristoffelClosed_fun_300 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 3 0 0)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{03}` is zero. -/
+theorem kerrChristoffelClosed_fun_303 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 3 0 3)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{11}` is zero. -/
+theorem kerrChristoffelClosed_fun_311 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 3 1 1)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{12}` is zero. -/
+theorem kerrChristoffelClosed_fun_312 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 3 1 2)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{21}` is zero. -/
+theorem kerrChristoffelClosed_fun_321 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 3 2 1)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{22}` is zero. -/
+theorem kerrChristoffelClosed_fun_322 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 3 2 2)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{30}` is zero. -/
+theorem kerrChristoffelClosed_fun_330 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 3 3 0)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{33}` is zero. -/
+theorem kerrChristoffelClosed_fun_333 (M a : ℝ) (x : Fin 4 → ℝ) :
+    (fun y => kerrChristoffelClosed M a y 3 3 3)
+      = fun _ => 0 := by
+  funext y
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{01}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_001 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 0 1
+      = (M * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2))
+        * (-(((x 1) ^ 2 + a ^ 2) * ((x 1) ^ 2 + a ^ 2)
+            - a ^ 2 * (Delta M a (x 1) * (Real.sin ^ 2) (x 2)))
+          + 2 * M * a ^ 2 * x 1 * (Real.sin ^ 2) (x 2)) /
+        ((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_001 M a x) x
+/-- The closed symbol `Γ^0_{02}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_002 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 0 2
+      = ((((2 * M * a ^ 2) * x 1) * Real.sin (x 2)) * Real.cos (x 2))
+        * (-(((x 1) ^ 2 + a ^ 2) * ((x 1) ^ 2 + a ^ 2)
+            - a ^ 2 * (Delta M a (x 1) * (Real.sin ^ 2) (x 2)))
+          + 2 * M * x 1 * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))) /
+        ((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_002 M a x) x
+/-- The closed symbol `Γ^0_{10}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_010 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 1 0
+      = (M * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2))
+        * (-(((x 1) ^ 2 + a ^ 2) * ((x 1) ^ 2 + a ^ 2)
+            - a ^ 2 * (Delta M a (x 1) * (Real.sin ^ 2) (x 2)))
+          + 2 * M * a ^ 2 * x 1 * (Real.sin ^ 2) (x 2)) /
+        ((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_010 M a x) x
+/-- The closed symbol `Γ^0_{13}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_013 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 1 3
+      = ((M * a * (Real.sin ^ 2) (x 2))
+        * ((((x 1) ^ 2 + a ^ 2) * ((x 1) ^ 2 + a ^ 2)
+            - a ^ 2 * (Delta M a (x 1) * (Real.sin ^ 2) (x 2)))
+            * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2)
+          - (2 * x 1) * (x 1 * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))
+            + (M * a ^ 2 * (Real.sin ^ 2) (x 2)) * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2)))) /
+        ((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_013 M a x) x
+/-- The closed symbol `Γ^0_{20}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_020 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 2 0
+      = ((((2 * M * a ^ 2) * x 1) * Real.sin (x 2)) * Real.cos (x 2))
+        * (-(((x 1) ^ 2 + a ^ 2) * ((x 1) ^ 2 + a ^ 2)
+            - a ^ 2 * (Delta M a (x 1) * (Real.sin ^ 2) (x 2)))
+          + 2 * M * x 1 * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))) /
+        ((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_020 M a x) x
+/-- The closed symbol `Γ^0_{23}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_023 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 2 3
+      = ((((2 * M * a) * x 1) * Real.sin (x 2)) * Real.cos (x 2))
+        * ((((x 1) ^ 2 + a ^ 2) * ((x 1) ^ 2 + a ^ 2)
+            - a ^ 2 * (Delta M a (x 1) * (Real.sin ^ 2) (x 2)))
+            * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))
+          - (((2 * M * a ^ 2 * x 1) * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))
+              * (Real.sin ^ 2) (x 2)
+              + ((x 1) ^ 2 + a ^ 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+            + (2 * M * a ^ 2 * x 1) * (Real.sin ^ 2) (x 2) * Sigma a (x 1) (x 2))) /
+        ((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_023 M a x) x
+/-- The closed symbol `Γ^0_{31}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_031 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 3 1
+      = ((M * a * (Real.sin ^ 2) (x 2))
+        * ((((x 1) ^ 2 + a ^ 2) * ((x 1) ^ 2 + a ^ 2)
+            - a ^ 2 * (Delta M a (x 1) * (Real.sin ^ 2) (x 2)))
+            * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2)
+          - (2 * x 1) * (x 1 * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))
+            + (M * a ^ 2 * (Real.sin ^ 2) (x 2)) * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2)))) /
+        ((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_031 M a x) x
+/-- The closed symbol `Γ^0_{32}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_032 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 3 2
+      = ((((2 * M * a) * x 1) * Real.sin (x 2)) * Real.cos (x 2))
+        * ((((x 1) ^ 2 + a ^ 2) * ((x 1) ^ 2 + a ^ 2)
+            - a ^ 2 * (Delta M a (x 1) * (Real.sin ^ 2) (x 2)))
+            * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))
+          - (((2 * M * a ^ 2 * x 1) * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))
+              * (Real.sin ^ 2) (x 2)
+              + ((x 1) ^ 2 + a ^ 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+            + (2 * M * a ^ 2 * x 1) * (Real.sin ^ 2) (x 2) * Sigma a (x 1) (x 2))) /
+        ((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_032 M a x) x
+/-- The closed symbol `Γ^1_{00}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_100 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 0 0
+      = (-M * Delta M a (x 1))
+        * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2) /
+        (Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))) := by
+  exact congrFun (kerrChristoffelClosed_fun_100 M a x) x
+/-- The closed symbol `Γ^1_{03}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_103 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 0 3
+      = ((M * a * Delta M a (x 1)) * (Real.sin ^ 2) (x 2))
+        * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2) /
+        (Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))) := by
+  exact congrFun (kerrChristoffelClosed_fun_103 M a x) x
+/-- The closed symbol `Γ^1_{11}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_111 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 1 1
+      = (2 * x 1 * Delta M a (x 1)
+        - Sigma a (x 1) (x 2) * (2 * x 1 - 2 * M)) /
+        (2 * (Sigma a (x 1) (x 2) * Delta M a (x 1))) := by
+  exact congrFun (kerrChristoffelClosed_fun_111 M a x) x
+/-- The closed symbol `Γ^1_{12}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_112 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 1 2
+      = -a ^ 2 * (Real.sin (x 2) * Real.cos (x 2)) / Sigma a (x 1) (x 2) := by
+  exact congrFun (kerrChristoffelClosed_fun_112 M a x) x
+/-- The closed symbol `Γ^1_{21}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_121 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 2 1
+      = -a ^ 2 * (Real.sin (x 2) * Real.cos (x 2)) / Sigma a (x 1) (x 2) := by
+  exact congrFun (kerrChristoffelClosed_fun_121 M a x) x
+/-- The closed symbol `Γ^1_{22}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_122 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 2 2
+      = -(x 1 * Delta M a (x 1)) / Sigma a (x 1) (x 2) := by
+  exact congrFun (kerrChristoffelClosed_fun_122 M a x) x
+/-- The closed symbol `Γ^1_{30}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_130 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 3 0
+      = ((M * a * Delta M a (x 1)) * (Real.sin ^ 2) (x 2))
+        * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2) /
+        (Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))) := by
+  exact congrFun (kerrChristoffelClosed_fun_130 M a x) x
+/-- The closed symbol `Γ^1_{33}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_133 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 3 3
+      = ((-Delta M a (x 1)) * (Real.sin ^ 2) (x 2))
+        * (x 1 * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))
+          + (M * a ^ 2 * (Real.sin ^ 2) (x 2)) * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2)) /
+        (Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))) := by
+  exact congrFun (kerrChristoffelClosed_fun_133 M a x) x
+/-- The closed symbol `Γ^2_{00}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_200 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 0 0
+      = (((-2 * M * a ^ 2) * x 1) * Real.sin (x 2)) * Real.cos (x 2) /
+        (Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))) := by
+  exact congrFun (kerrChristoffelClosed_fun_200 M a x) x
+/-- The closed symbol `Γ^2_{03}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_203 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 0 3
+      = ((((2 * M * a) * x 1) * Real.sin (x 2)) * Real.cos (x 2))
+        * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2)) /
+        (Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))) := by
+  exact congrFun (kerrChristoffelClosed_fun_203 M a x) x
+/-- The closed symbol `Γ^2_{11}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_211 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 1 1
+      = a ^ 2 * (Real.sin (x 2) * Real.cos (x 2)) /
+        (Sigma a (x 1) (x 2) * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_211 M a x) x
+/-- The closed symbol `Γ^2_{12}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_212 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 1 2
+      = x 1 / Sigma a (x 1) (x 2) := by
+  exact congrFun (kerrChristoffelClosed_fun_212 M a x) x
+/-- The closed symbol `Γ^2_{21}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_221 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 2 1
+      = x 1 / Sigma a (x 1) (x 2) := by
+  exact congrFun (kerrChristoffelClosed_fun_221 M a x) x
+/-- The closed symbol `Γ^2_{22}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_222 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 2 2
+      = -a ^ 2 * (Real.sin (x 2) * Real.cos (x 2)) / Sigma a (x 1) (x 2) := by
+  exact congrFun (kerrChristoffelClosed_fun_222 M a x) x
+/-- The closed symbol `Γ^2_{30}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_230 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 3 0
+      = ((((2 * M * a) * x 1) * Real.sin (x 2)) * Real.cos (x 2))
+        * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2)) /
+        (Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))) := by
+  exact congrFun (kerrChristoffelClosed_fun_230 M a x) x
+/-- The closed symbol `Γ^2_{33}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_233 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 3 3
+      = ((-Real.sin (x 2)) * Real.cos (x 2))
+        * (((2 * M * a ^ 2 * x 1) * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))
+            * (Real.sin ^ 2) (x 2)
+            + ((x 1) ^ 2 + a ^ 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          + (2 * M * a ^ 2 * x 1) * (Real.sin ^ 2) (x 2) * Sigma a (x 1) (x 2)) /
+        (Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))) := by
+  exact congrFun (kerrChristoffelClosed_fun_233 M a x) x
+/-- The closed symbol `Γ^3_{01}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_301 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 0 1
+      = ((-M * a * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2))
+        * (2 * M * x 1 + (Delta M a (x 1) - a ^ 2 * (Real.sin ^ 2) (x 2)))) /
+        ((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_301 M a x) x
+/-- The closed symbol `Γ^3_{02}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_302 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 0 2
+      = ((((-2 * M * a) * x 1) * Real.sin (x 2)) * Real.cos (x 2))
+        * (((2 * M * a ^ 2) * x 1) * (Real.sin ^ 2) (x 2)
+          + (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))
+            * (Delta M a (x 1) - a ^ 2 * (Real.sin ^ 2) (x 2))) /
+        (((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) * (Real.sin ^ 2) (x 2)) := by
+  exact congrFun (kerrChristoffelClosed_fun_302 M a x) x
+/-- The closed symbol `Γ^3_{10}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_310 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 1 0
+      = ((-M * a * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2))
+        * (2 * M * x 1 + (Delta M a (x 1) - a ^ 2 * (Real.sin ^ 2) (x 2)))) /
+        ((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_310 M a x) x
+/-- The closed symbol `Γ^3_{13}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_313 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 1 3
+      = ((Delta M a (x 1) - a ^ 2 * (Real.sin ^ 2) (x 2))
+          * (x 1 * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))
+            + (M * a ^ 2 * (Real.sin ^ 2) (x 2)) * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2))
+          + ((2 * M ^ 2 * a ^ 2) * x 1) * (Real.sin ^ 2) (x 2)
+            * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2)) /
+        ((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_313 M a x) x
+/-- The closed symbol `Γ^3_{20}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_320 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 2 0
+      = ((((-2 * M * a) * x 1) * Real.sin (x 2)) * Real.cos (x 2))
+        * (((2 * M * a ^ 2) * x 1) * (Real.sin ^ 2) (x 2)
+          + (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))
+            * (Delta M a (x 1) - a ^ 2 * (Real.sin ^ 2) (x 2))) /
+        (((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) * (Real.sin ^ 2) (x 2)) := by
+  exact congrFun (kerrChristoffelClosed_fun_320 M a x) x
+/-- The closed symbol `Γ^3_{23}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_323 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 2 3
+      = (Real.sin (x 2) * Real.cos (x 2))
+        * ((4 * M ^ 2 * a ^ 2) * (x 1) ^ 2 * (Real.sin ^ 2) (x 2)
+            * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))
+            + (Delta M a (x 1) - a ^ 2 * (Real.sin ^ 2) (x 2))
+              * (((2 * M * a ^ 2 * x 1) * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))
+                  * (Real.sin ^ 2) (x 2)
+                  + ((x 1) ^ 2 + a ^ 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+                + (2 * M * a ^ 2 * x 1) * (Real.sin ^ 2) (x 2) * Sigma a (x 1) (x 2))) /
+        (((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) * (Real.sin ^ 2) (x 2)) := by
+  exact congrFun (kerrChristoffelClosed_fun_323 M a x) x
+/-- The closed symbol `Γ^3_{31}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_331 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 3 1
+      = ((Delta M a (x 1) - a ^ 2 * (Real.sin ^ 2) (x 2))
+          * (x 1 * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2))
+            + (M * a ^ 2 * (Real.sin ^ 2) (x 2)) * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2))
+          + ((2 * M ^ 2 * a ^ 2) * x 1) * (Real.sin ^ 2) (x 2)
+            * (Sigma a (x 1) (x 2) - 2 * (x 1) ^ 2)) /
+        ((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) := by
+  exact congrFun (kerrChristoffelClosed_fun_331 M a x) x
+/-- The closed symbol `Γ^3_{32}` at `x` equals its closed form. -/
+theorem kerrChristoffelClosed_val_332 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 3 2
+      = (Real.sin (x 2) * Real.cos (x 2))
+        * ((4 * M ^ 2 * a ^ 2) * (x 1) ^ 2 * (Real.sin ^ 2) (x 2)
+            * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))
+            + (Delta M a (x 1) - a ^ 2 * (Real.sin ^ 2) (x 2))
+              * (((2 * M * a ^ 2 * x 1) * (Sigma a (x 1) (x 2) + a ^ 2 * (Real.sin ^ 2) (x 2))
+                  * (Real.sin ^ 2) (x 2)
+                  + ((x 1) ^ 2 + a ^ 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+                + (2 * M * a ^ 2 * x 1) * (Real.sin ^ 2) (x 2) * Sigma a (x 1) (x 2))) /
+        (((Sigma a (x 1) (x 2) * (Sigma a (x 1) (x 2) * Sigma a (x 1) (x 2)))
+          * Delta M a (x 1)) * (Real.sin ^ 2) (x 2)) := by
+  exact congrFun (kerrChristoffelClosed_fun_332 M a x) x
+/-- The closed symbol `Γ^0_{00}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_000 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 0 0 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{03}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_003 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 0 3 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{11}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_011 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 1 1 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{12}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_012 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 1 2 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{21}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_021 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 2 1 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{22}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_022 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 2 2 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{30}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_030 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 3 0 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^0_{33}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_033 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 0 3 3 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{01}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_101 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 0 1 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{02}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_102 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 0 2 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{10}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_110 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 1 0 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{13}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_113 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 1 3 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{20}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_120 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 2 0 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{23}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_123 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 2 3 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{31}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_131 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 3 1 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^1_{32}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_132 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 1 3 2 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{01}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_201 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 0 1 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{02}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_202 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 0 2 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{10}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_210 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 1 0 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{13}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_213 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 1 3 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{20}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_220 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 2 0 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{23}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_223 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 2 3 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{31}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_231 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 3 1 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^2_{32}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_232 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 2 3 2 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{00}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_300 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 0 0 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{03}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_303 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 0 3 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{11}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_311 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 1 1 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{12}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_312 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 1 2 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{21}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_321 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 2 1 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{22}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_322 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 2 2 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{30}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_330 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 3 0 = 0 := by
+  simp [kerrChristoffelClosed]
+/-- The closed symbol `Γ^3_{33}` at `x` is zero. -/
+theorem kerrChristoffelClosed_val_333 (M a : ℝ) (x : Fin 4 → ℝ) :
+    kerrChristoffelClosed M a x 3 3 3 = 0 := by
+  simp [kerrChristoffelClosed]
+
 set_option maxHeartbeats 1000000 in
 /-- `Ric = 0`, component (0, 0). -/
 theorem kerrRicci_eq_zero_00 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
@@ -3822,6 +4474,7 @@ theorem kerrRicci_eq_zero_00 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -3832,12 +4485,60 @@ theorem kerrRicci_eq_zero_00 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -3852,14 +4553,14 @@ theorem kerrRicci_eq_zero_00 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -3874,6 +4575,7 @@ theorem kerrRicci_eq_zero_01 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -3884,12 +4586,60 @@ theorem kerrRicci_eq_zero_01 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -3904,14 +4654,14 @@ theorem kerrRicci_eq_zero_01 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -3926,6 +4676,7 @@ theorem kerrRicci_eq_zero_02 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -3936,12 +4687,60 @@ theorem kerrRicci_eq_zero_02 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -3956,14 +4755,14 @@ theorem kerrRicci_eq_zero_02 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -3978,6 +4777,7 @@ theorem kerrRicci_eq_zero_03 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -3988,12 +4788,60 @@ theorem kerrRicci_eq_zero_03 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4008,14 +4856,14 @@ theorem kerrRicci_eq_zero_03 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4030,6 +4878,7 @@ theorem kerrRicci_eq_zero_10 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -4040,12 +4889,60 @@ theorem kerrRicci_eq_zero_10 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4060,14 +4957,14 @@ theorem kerrRicci_eq_zero_10 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4082,6 +4979,7 @@ theorem kerrRicci_eq_zero_11 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -4092,12 +4990,60 @@ theorem kerrRicci_eq_zero_11 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4112,14 +5058,14 @@ theorem kerrRicci_eq_zero_11 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4134,6 +5080,7 @@ theorem kerrRicci_eq_zero_12 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -4144,12 +5091,60 @@ theorem kerrRicci_eq_zero_12 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4164,14 +5159,14 @@ theorem kerrRicci_eq_zero_12 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4186,6 +5181,7 @@ theorem kerrRicci_eq_zero_13 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -4196,12 +5192,60 @@ theorem kerrRicci_eq_zero_13 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4216,14 +5260,14 @@ theorem kerrRicci_eq_zero_13 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4238,6 +5282,7 @@ theorem kerrRicci_eq_zero_20 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -4248,12 +5293,60 @@ theorem kerrRicci_eq_zero_20 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4268,14 +5361,14 @@ theorem kerrRicci_eq_zero_20 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4290,6 +5383,7 @@ theorem kerrRicci_eq_zero_21 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -4300,12 +5394,60 @@ theorem kerrRicci_eq_zero_21 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4320,14 +5462,14 @@ theorem kerrRicci_eq_zero_21 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4342,6 +5484,7 @@ theorem kerrRicci_eq_zero_22 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -4352,12 +5495,60 @@ theorem kerrRicci_eq_zero_22 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4372,14 +5563,14 @@ theorem kerrRicci_eq_zero_22 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4394,6 +5585,7 @@ theorem kerrRicci_eq_zero_23 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -4404,12 +5596,60 @@ theorem kerrRicci_eq_zero_23 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4424,14 +5664,14 @@ theorem kerrRicci_eq_zero_23 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4446,6 +5686,7 @@ theorem kerrRicci_eq_zero_30 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -4456,12 +5697,60 @@ theorem kerrRicci_eq_zero_30 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4476,14 +5765,14 @@ theorem kerrRicci_eq_zero_30 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4498,6 +5787,7 @@ theorem kerrRicci_eq_zero_31 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -4508,12 +5798,60 @@ theorem kerrRicci_eq_zero_31 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4528,14 +5866,14 @@ theorem kerrRicci_eq_zero_31 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4550,6 +5888,7 @@ theorem kerrRicci_eq_zero_32 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -4560,12 +5899,60 @@ theorem kerrRicci_eq_zero_32 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4580,14 +5967,14 @@ theorem kerrRicci_eq_zero_32 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4602,6 +5989,7 @@ theorem kerrRicci_eq_zero_33 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
   have hsin : Real.sin (x 2) ≠ 0 := hx.2
   simp only [ricciComponents, riemannComponents, Fin.sum_univ_four,
       fderiv_kerrChristoffel_eq_closed M a hM ha hx,
+      ← kerrChristoffelClosed_eq M a hM ha hx,
       kerrChristoffelClosed_fun_001, kerrChristoffelClosed_fun_010,
       kerrChristoffelClosed_fun_002, kerrChristoffelClosed_fun_020,
       kerrChristoffelClosed_fun_013, kerrChristoffelClosed_fun_031,
@@ -4612,12 +6000,60 @@ theorem kerrRicci_eq_zero_33 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       kerrChristoffelClosed_fun_122, kerrChristoffelClosed_fun_133,
       kerrChristoffelClosed_fun_200, kerrChristoffelClosed_fun_203,
       kerrChristoffelClosed_fun_230, kerrChristoffelClosed_fun_211,
-      kerrChristoffelClosed_fun_212, kerrChristoffelClosed_fun_221,
       kerrChristoffelClosed_fun_222, kerrChristoffelClosed_fun_233,
       kerrChristoffelClosed_fun_301, kerrChristoffelClosed_fun_310,
       kerrChristoffelClosed_fun_302, kerrChristoffelClosed_fun_320,
       kerrChristoffelClosed_fun_313, kerrChristoffelClosed_fun_331,
       kerrChristoffelClosed_fun_323, kerrChristoffelClosed_fun_332,
+      kerrChristoffelClosed_fun_000, kerrChristoffelClosed_fun_003,
+      kerrChristoffelClosed_fun_011, kerrChristoffelClosed_fun_012,
+      kerrChristoffelClosed_fun_021, kerrChristoffelClosed_fun_022,
+      kerrChristoffelClosed_fun_030, kerrChristoffelClosed_fun_033,
+      kerrChristoffelClosed_fun_101, kerrChristoffelClosed_fun_102,
+      kerrChristoffelClosed_fun_110, kerrChristoffelClosed_fun_113,
+      kerrChristoffelClosed_fun_120, kerrChristoffelClosed_fun_123,
+      kerrChristoffelClosed_fun_131, kerrChristoffelClosed_fun_132,
+      kerrChristoffelClosed_fun_201, kerrChristoffelClosed_fun_202,
+      kerrChristoffelClosed_fun_210, kerrChristoffelClosed_fun_213,
+      kerrChristoffelClosed_fun_220, kerrChristoffelClosed_fun_223,
+      kerrChristoffelClosed_fun_231, kerrChristoffelClosed_fun_232,
+      kerrChristoffelClosed_fun_300, kerrChristoffelClosed_fun_303,
+      kerrChristoffelClosed_fun_311, kerrChristoffelClosed_fun_312,
+      kerrChristoffelClosed_fun_321, kerrChristoffelClosed_fun_322,
+      kerrChristoffelClosed_fun_330, kerrChristoffelClosed_fun_333,
+      kerrChristoffelClosed_fun_221_eq_212,
+      kerrChristoffelClosed_val_001, kerrChristoffelClosed_val_002,
+      kerrChristoffelClosed_val_010, kerrChristoffelClosed_val_013,
+      kerrChristoffelClosed_val_020, kerrChristoffelClosed_val_023,
+      kerrChristoffelClosed_val_031, kerrChristoffelClosed_val_032,
+      kerrChristoffelClosed_val_100, kerrChristoffelClosed_val_103,
+      kerrChristoffelClosed_val_111, kerrChristoffelClosed_val_112,
+      kerrChristoffelClosed_val_121, kerrChristoffelClosed_val_122,
+      kerrChristoffelClosed_val_130, kerrChristoffelClosed_val_133,
+      kerrChristoffelClosed_val_200, kerrChristoffelClosed_val_203,
+      kerrChristoffelClosed_val_211, kerrChristoffelClosed_val_212,
+      kerrChristoffelClosed_val_221, kerrChristoffelClosed_val_222,
+      kerrChristoffelClosed_val_230, kerrChristoffelClosed_val_233,
+      kerrChristoffelClosed_val_301, kerrChristoffelClosed_val_302,
+      kerrChristoffelClosed_val_310, kerrChristoffelClosed_val_313,
+      kerrChristoffelClosed_val_320, kerrChristoffelClosed_val_323,
+      kerrChristoffelClosed_val_331, kerrChristoffelClosed_val_332,
+      kerrChristoffelClosed_val_000, kerrChristoffelClosed_val_003,
+      kerrChristoffelClosed_val_011, kerrChristoffelClosed_val_012,
+      kerrChristoffelClosed_val_021, kerrChristoffelClosed_val_022,
+      kerrChristoffelClosed_val_030, kerrChristoffelClosed_val_033,
+      kerrChristoffelClosed_val_101, kerrChristoffelClosed_val_102,
+      kerrChristoffelClosed_val_110, kerrChristoffelClosed_val_113,
+      kerrChristoffelClosed_val_120, kerrChristoffelClosed_val_123,
+      kerrChristoffelClosed_val_131, kerrChristoffelClosed_val_132,
+      kerrChristoffelClosed_val_201, kerrChristoffelClosed_val_202,
+      kerrChristoffelClosed_val_210, kerrChristoffelClosed_val_213,
+      kerrChristoffelClosed_val_220, kerrChristoffelClosed_val_223,
+      kerrChristoffelClosed_val_231, kerrChristoffelClosed_val_232,
+      kerrChristoffelClosed_val_300, kerrChristoffelClosed_val_303,
+      kerrChristoffelClosed_val_311, kerrChristoffelClosed_val_312,
+      kerrChristoffelClosed_val_321, kerrChristoffelClosed_val_322,
+      kerrChristoffelClosed_val_330, kerrChristoffelClosed_val_333,
       fderiv_kerrChristoffelClosed_212_r, fderiv_kerrChristoffelClosed_212_theta,
       fderiv_kerrChristoffelClosed_212_t, fderiv_kerrChristoffelClosed_212_phi,
       fderiv_neg_a2sc_div_sigma_r, fderiv_neg_a2sc_div_sigma_theta,
@@ -4632,14 +6068,14 @@ theorem kerrRicci_eq_zero_33 (M a : ℝ) (hM : 0 < M) (ha : |a| < M)
       fderiv_200_r, fderiv_200_theta, fderiv_200_t, fderiv_200_phi,
       fderiv_203_r, fderiv_203_theta, fderiv_203_t, fderiv_203_phi,
       fderiv_133_r, fderiv_133_theta, fderiv_133_t, fderiv_133_phi,
-      fderiv_233_r, fderiv_233_t, fderiv_233_phi,
+      fderiv_233_r, fderiv_233_theta, fderiv_233_t, fderiv_233_phi,
       fderiv_001_r, fderiv_001_theta, fderiv_001_t, fderiv_001_phi,
       fderiv_002_r, fderiv_002_theta, fderiv_002_t, fderiv_002_phi,
       fderiv_313_r, fderiv_313_theta, fderiv_313_t, fderiv_313_phi,
-      fderiv_323_r, fderiv_323_t, fderiv_323_phi,
+      fderiv_323_r, fderiv_323_theta, fderiv_323_t, fderiv_323_phi,
       fderiv_013_t, fderiv_013_phi, fderiv_023_t, fderiv_023_phi,
       fderiv_301_t, fderiv_301_phi, fderiv_302_t, fderiv_302_phi,
-      kerrChristoffelClosed, fderiv_const] <;>
+      fderiv_const] <;>
   field_simp [hSig, hDel, hsin] <;>
   simp only [Sigma, Delta, Real.cos_sq] <;>
   ring
@@ -4865,6 +6301,104 @@ end KerrMetric
 #print axioms KerrMetric.fderiv_kerrChristoffel_eq_closed
 #print axioms KerrMetric.kerrChristoffelClosed_fun_212
 #print axioms KerrMetric.kerrChristoffelClosed_fun_221
+#print axioms KerrMetric.fderiv_323_theta
+#print axioms KerrMetric.kerrChristoffelClosed_fun_221_eq_212
+#print axioms KerrMetric.kerrChristoffelClosed_fun_000
+#print axioms KerrMetric.kerrChristoffelClosed_fun_003
+#print axioms KerrMetric.kerrChristoffelClosed_fun_011
+#print axioms KerrMetric.kerrChristoffelClosed_fun_012
+#print axioms KerrMetric.kerrChristoffelClosed_fun_021
+#print axioms KerrMetric.kerrChristoffelClosed_fun_022
+#print axioms KerrMetric.kerrChristoffelClosed_fun_030
+#print axioms KerrMetric.kerrChristoffelClosed_fun_033
+#print axioms KerrMetric.kerrChristoffelClosed_fun_101
+#print axioms KerrMetric.kerrChristoffelClosed_fun_102
+#print axioms KerrMetric.kerrChristoffelClosed_fun_110
+#print axioms KerrMetric.kerrChristoffelClosed_fun_113
+#print axioms KerrMetric.kerrChristoffelClosed_fun_120
+#print axioms KerrMetric.kerrChristoffelClosed_fun_123
+#print axioms KerrMetric.kerrChristoffelClosed_fun_131
+#print axioms KerrMetric.kerrChristoffelClosed_fun_132
+#print axioms KerrMetric.kerrChristoffelClosed_fun_201
+#print axioms KerrMetric.kerrChristoffelClosed_fun_202
+#print axioms KerrMetric.kerrChristoffelClosed_fun_210
+#print axioms KerrMetric.kerrChristoffelClosed_fun_213
+#print axioms KerrMetric.kerrChristoffelClosed_fun_220
+#print axioms KerrMetric.kerrChristoffelClosed_fun_223
+#print axioms KerrMetric.kerrChristoffelClosed_fun_231
+#print axioms KerrMetric.kerrChristoffelClosed_fun_232
+#print axioms KerrMetric.kerrChristoffelClosed_fun_300
+#print axioms KerrMetric.kerrChristoffelClosed_fun_303
+#print axioms KerrMetric.kerrChristoffelClosed_fun_311
+#print axioms KerrMetric.kerrChristoffelClosed_fun_312
+#print axioms KerrMetric.kerrChristoffelClosed_fun_321
+#print axioms KerrMetric.kerrChristoffelClosed_fun_322
+#print axioms KerrMetric.kerrChristoffelClosed_fun_330
+#print axioms KerrMetric.kerrChristoffelClosed_fun_333
+#print axioms KerrMetric.kerrChristoffelClosed_val_001
+#print axioms KerrMetric.kerrChristoffelClosed_val_002
+#print axioms KerrMetric.kerrChristoffelClosed_val_010
+#print axioms KerrMetric.kerrChristoffelClosed_val_013
+#print axioms KerrMetric.kerrChristoffelClosed_val_020
+#print axioms KerrMetric.kerrChristoffelClosed_val_023
+#print axioms KerrMetric.kerrChristoffelClosed_val_031
+#print axioms KerrMetric.kerrChristoffelClosed_val_032
+#print axioms KerrMetric.kerrChristoffelClosed_val_100
+#print axioms KerrMetric.kerrChristoffelClosed_val_103
+#print axioms KerrMetric.kerrChristoffelClosed_val_111
+#print axioms KerrMetric.kerrChristoffelClosed_val_112
+#print axioms KerrMetric.kerrChristoffelClosed_val_121
+#print axioms KerrMetric.kerrChristoffelClosed_val_122
+#print axioms KerrMetric.kerrChristoffelClosed_val_130
+#print axioms KerrMetric.kerrChristoffelClosed_val_133
+#print axioms KerrMetric.kerrChristoffelClosed_val_200
+#print axioms KerrMetric.kerrChristoffelClosed_val_203
+#print axioms KerrMetric.kerrChristoffelClosed_val_211
+#print axioms KerrMetric.kerrChristoffelClosed_val_212
+#print axioms KerrMetric.kerrChristoffelClosed_val_221
+#print axioms KerrMetric.kerrChristoffelClosed_val_222
+#print axioms KerrMetric.kerrChristoffelClosed_val_230
+#print axioms KerrMetric.kerrChristoffelClosed_val_233
+#print axioms KerrMetric.kerrChristoffelClosed_val_301
+#print axioms KerrMetric.kerrChristoffelClosed_val_302
+#print axioms KerrMetric.kerrChristoffelClosed_val_310
+#print axioms KerrMetric.kerrChristoffelClosed_val_313
+#print axioms KerrMetric.kerrChristoffelClosed_val_320
+#print axioms KerrMetric.kerrChristoffelClosed_val_323
+#print axioms KerrMetric.kerrChristoffelClosed_val_331
+#print axioms KerrMetric.kerrChristoffelClosed_val_332
+#print axioms KerrMetric.kerrChristoffelClosed_val_000
+#print axioms KerrMetric.kerrChristoffelClosed_val_003
+#print axioms KerrMetric.kerrChristoffelClosed_val_011
+#print axioms KerrMetric.kerrChristoffelClosed_val_012
+#print axioms KerrMetric.kerrChristoffelClosed_val_021
+#print axioms KerrMetric.kerrChristoffelClosed_val_022
+#print axioms KerrMetric.kerrChristoffelClosed_val_030
+#print axioms KerrMetric.kerrChristoffelClosed_val_033
+#print axioms KerrMetric.kerrChristoffelClosed_val_101
+#print axioms KerrMetric.kerrChristoffelClosed_val_102
+#print axioms KerrMetric.kerrChristoffelClosed_val_110
+#print axioms KerrMetric.kerrChristoffelClosed_val_113
+#print axioms KerrMetric.kerrChristoffelClosed_val_120
+#print axioms KerrMetric.kerrChristoffelClosed_val_123
+#print axioms KerrMetric.kerrChristoffelClosed_val_131
+#print axioms KerrMetric.kerrChristoffelClosed_val_132
+#print axioms KerrMetric.kerrChristoffelClosed_val_201
+#print axioms KerrMetric.kerrChristoffelClosed_val_202
+#print axioms KerrMetric.kerrChristoffelClosed_val_210
+#print axioms KerrMetric.kerrChristoffelClosed_val_213
+#print axioms KerrMetric.kerrChristoffelClosed_val_220
+#print axioms KerrMetric.kerrChristoffelClosed_val_223
+#print axioms KerrMetric.kerrChristoffelClosed_val_231
+#print axioms KerrMetric.kerrChristoffelClosed_val_232
+#print axioms KerrMetric.kerrChristoffelClosed_val_300
+#print axioms KerrMetric.kerrChristoffelClosed_val_303
+#print axioms KerrMetric.kerrChristoffelClosed_val_311
+#print axioms KerrMetric.kerrChristoffelClosed_val_312
+#print axioms KerrMetric.kerrChristoffelClosed_val_321
+#print axioms KerrMetric.kerrChristoffelClosed_val_322
+#print axioms KerrMetric.kerrChristoffelClosed_val_330
+#print axioms KerrMetric.kerrChristoffelClosed_val_333
 #print axioms KerrMetric.kerrRicci_eq_zero_00
 #print axioms KerrMetric.kerrRicci_eq_zero_01
 #print axioms KerrMetric.kerrRicci_eq_zero_02
