@@ -8,7 +8,19 @@ Geometry and PDE tools for Mathlib. Pseudo-Riemannian metrics and curvature for 
 
 This project is part of [Physics in Lean](https://github.com/richardsondx/physics-in-lean). Physics in Lean builds the Lean libraries that physics needs. Lean checks every definition in the program.
 
+## Where it sits
+
+| **UPSTREAM** · [Mathlib](https://github.com/leanprover-community/mathlib4) ↑ |
+| --- |
+| Mathlib gives the base: manifolds, analysis, and algebra. This project builds on that base. |
+| **THIS PROJECT** |
+| The floor. The other projects build on it. |
+| **ADJACENT** · [Physlib](https://github.com/leanprover-community/physlib) → · [CSLib](https://github.com/leanprover/cslib) → |
+| Physlib is the community physics library in Lean. CSLib is the community computer science library in Lean. This project is separate from both. |
+
 ## Status
+
+Built in part. 26 of 48 checklist items done, 28 Nov 2026.
 
 - Phase 0 audit: DONE, 26 Nov 2026. 33 present, 9 absent, 1 satellite.
 - Signature lock: DONE, 26 Nov 2026. (p, q) = (pluses, minuses), Lorentzian (3, 1), Riemannian (n, 0).
@@ -31,27 +43,26 @@ This project is part of [Physics in Lean](https://github.com/richardsondx/physic
 | Phase 5: decay and stability scaffolding | 3 of 5 | Stability statement, gap file |
 | Repo and proof of work | 3 of 3 | None |
 
+## What Lean has checked
+
+- [SphereTestSpherical.lean](lean-phase1/PseudoRiemannian/SphereTestSpherical.lean) checks the unit 2-sphere in spherical coordinates. Scalar curvature equals 2 at theta = pi/4. It uses one chart. It uses coordinate components only.
+- [Showcase.lean](lean-phase1/PseudoRiemannian/Showcase.lean) checks the 2D metric with signature (1, 1). Its matrix is `[[-1, 0], [0, 1]]` with determinant -1. A Python script checks the same numbers with exact arithmetic.
+
 ## What this project covers
-
-Lean infrastructure for Lorentzian geometry and PDE.
-
-Mathlib can describe smooth shapes and positive definite geometry. It cannot yet describe spacetime, where one direction behaves like time and three behave like space. It cannot yet describe the Einstein equations in Lean, or the function spaces that PDE proofs use on curved space.
-
-This repo builds that missing layer. The end state is a Lean library. A researcher writes down a Lorentzian metric there. The researcher computes its curvature. The researcher states the Einstein vacuum equations. The researcher states Kerr stability and a mass gap. Lean checks every definition.
 
 ### Why this exists
 
-Mathlib is the largest library of mathematics a computer has checked, written in Lean. Every proof in it is verified by Lean's kernel, so a proof in Mathlib cannot hide a gap.
+Mathlib is the largest library of checked mathematics in Lean. Every proof in it passes the Lean kernel. A proof in Mathlib hides no gap.
 
-People use Mathlib to formalize real theorems. Peter Scholze's Liquid Tensor Experiment was formalized there. The polynomial Freiman-Ruzsa conjecture was formalized in weeks after the paper came out. People also use it to train AI theorem provers, to teach, and to build verified software.
+Our audit checked 43 pieces of Mathlib by name. 33 exist. 9 are absent. 1 lives in a side project. The absent ones are the reason this repo exists.
 
-Our audit checked 43 pieces of Mathlib by name. 33 exist, 9 are absent, 1 lives in a side project. The absent ones are the reason this repo exists.
+Mathlib has Riemannian geometry. Every direction measures positive there. It has no Lorentzian geometry. One direction measures negative in Lorentzian geometry. That is the geometry of spacetime. It has no Lorentzian metric. It has no indefinite Levi-Civita connection. It has no Ricci operator for indefinite metrics. It has Sobolev spaces only in one narrow form, on flat space. It has no Sobolev spaces on domains or manifolds. It has no embeddings, no trace theorem, and no weighted spaces. It has no energy estimates for the wave equation. The pull request for the Levi-Civita connection sits open and unmerged.
 
-Mathlib has Riemannian geometry, where every direction measures positive. It has no Lorentzian geometry, where one direction measures negative. That is the geometry of spacetime. It has no Lorentzian metric, no indefinite Levi-Civita connection, no Ricci operator for indefinite metrics. It has Sobolev spaces only in one narrow form, on flat space. It has no Sobolev spaces on domains or manifolds. It has no embeddings, no trace theorem, and no weighted spaces. It has no energy estimates for the wave equation. The pull request that would add the Levi-Civita connection has sat open and unmerged.
+So general relativity has no home in the largest formal math library. This repo builds that home.
 
-So general relativity, the physics of black holes, has no home in the world's biggest formal math library. This repo builds that home.
+A proof checked by Lean hides no gap. The Kerr stability proof spans hundreds of pages across many papers. Infrastructure compounds. Once this layer exists, every later project starts from it.
 
-Why it is worth doing: a proof checked by Lean cannot hide a gap. The Kerr stability proof spans hundreds of pages across many papers. Infrastructure compounds. Once this layer exists, every later project starts from it. A Lorentzian layer is a whole missing area, and the people formalizing physics would use it.
+The tree also holds [lean-phase1/PseudoRiemannian/Wightman.lean](lean-phase1/PseudoRiemannian/Wightman.lean) and [lean-phase1/PseudoRiemannian/OsterwalderSchrader.lean](lean-phase1/PseudoRiemannian/OsterwalderSchrader.lean).
 
 ### How it works, in one picture
 
@@ -77,18 +88,22 @@ import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 -- error: unknown identifier 'CovariantDerivative'
 ```
 
-That is the bottleneck for Phase 1. The fix is a covariant derivative API, then a Levi-Civita connection, then curvature, then Ricci. Each step is checked by Lean, and each step must make a failing example pass.
+That is the bottleneck for Phase 1. The fix is a covariant derivative API, then a Levi-Civita connection, then curvature, then Ricci. Each step passes a Lean check. Each step must make a failing example pass.
 
 See all four failing examples in [docs/DownstreamExamples.md](docs/DownstreamExamples.md).
 
 ### Try it: the 2D showcase
 
-The smallest working example in this repo. On two dimensions, the form `-v 0 * w 0 + v 1 * w 1` is a metric with signature (1, 1). Its matrix is `[[-1, 0], [0, 1]]` with determinant -1. Lean checks it, and a Python script checks the same numbers with exact arithmetic.
+The smallest working example in this repo. On two dimensions, the form below is a metric with signature (1, 1):
+
+`-v 0 * w 0 + v 1 * w 1`
+
+Its matrix is `[[-1, 0], [0, 1]]` with determinant -1. Lean checks it. A Python script checks the same numbers with exact arithmetic.
 
 - Lean: [lean-phase1/PseudoRiemannian/Showcase.lean](lean-phase1/PseudoRiemannian/Showcase.lean)
 - Python check: [lean-phase1/check_showcase.py](lean-phase1/check_showcase.py)
 
-Run the Lean check with `lake build` inside `lean-phase1/`, and the Python check with `python3 check_showcase.py`. Both must pass. This proves the interface works on a small case. It proves nothing about curved space, the Einstein equations, or Kerr.
+Run the Lean check with `lake build` inside `lean-phase1/`. Run the Python check with `python3 check_showcase.py`. Both must pass. This proves the interface works on a small case. It proves nothing about curved space, the Einstein equations, or Kerr.
 
 ### See it: the sphere in 3D
 
@@ -96,7 +111,7 @@ The first curved case the tool proves. The unit 2-sphere in spherical coordinate
 
 ![Unit 2-sphere in spherical coordinates, with the theta = pi/4 circle highlighted](docs/showcase/sphere-hero.png?v=2)
 
-The red circle is `θ = π/4`, where `Γᶿ_φφ = −1/2` and `Γᵠ_θφ = 1`, so the `ΓΓ` products are genuinely nonzero. That is what makes this test discriminating. Delete the `ΓΓ` sum from the Riemann components and the build fails. Then `Rᶿ_φθφ` reads `0 = 1/2`.
+The red circle is `θ = π/4`. There, `Γᶿ_φφ = −1/2` and `Γᵠ_θφ = 1`. The `ΓΓ` products are genuinely nonzero there. That is what makes this test discriminating. Delete the `ΓΓ` sum from the Riemann components and the build fails. Then `Rᶿ_φθφ` reads `0 = 1/2`.
 
 ![Flat Minkowski plane next to the curved 2-sphere](docs/showcase/flat-vs-curved.png?v=2)
 
@@ -160,7 +175,7 @@ Total Phases 0 to 4: about 2.5 to 7 person-years.
 
 This repo does not prove Kerr stability. It does not prove the Yang-Mills mass gap. It builds the floor those proofs would stand on.
 
-This is infrastructure. The theorems are known. We are making the computer check them. Mainstream mathematicians do not use Lean yet, so this matters to the formalization community first. Mathlib review is slow, and the full plan is years of work.
+This is infrastructure. The theorems are known. We are making the computer check them. Mainstream mathematicians do not use Lean yet. This matters to the formalization community first. Mathlib review is slow. The full plan is years of work.
 
 ## How to build and check it
 
@@ -199,11 +214,43 @@ Run the audit file to check what Mathlib already has:
 lake env lean Audit/MathlibInventory.lean
 ```
 
-It prints 33 `#check` results for names that exist, and 10 commented out lines for names that do not. Exit 0, no sorry.
+It prints 33 `#check` results for names that exist. It prints 10 commented out lines for names that do not. The 10 commented lines cover 9 absent names and 1 name in a side project. Exit 0, no sorry.
+
+## The rules
+
+- Every item needs Lean exit 0, no sorry, and only three axioms: propext, Classical.choice, Quot.sound.
+- A definition with no theorem is a definition. We label a theorem about algebra as algebra.
+- We claim no proof unless Lean checks it. Each gap file lists every hypothesis with no Lean proof. For each one, it names the paper and theorem that prove it in mathematics. If no paper proves it, the file says `open`.
+- AI tools draft the Lean code. Lean checks every claim. An independent judge pass checks each claim against the files. A human approves each push.
 
 ## How it relates to the other projects
 
 This project is the floor. The satellites build on it. [lean-kerr-wave-decay](https://github.com/richardsondx/lean-kerr-wave-decay) states linear wave decay on Kerr and Schwarzschild. It imports the floor metric files. The hub index is [physics-in-lean](https://github.com/richardsondx/physics-in-lean).
+
+## Prior work
+
+Mathlib has manifolds and positive definite geometry. It has no Lorentzian layer. This project adds that layer. The audit file lists every name checked: [Audit/MathlibInventory.lean](Audit/MathlibInventory.lean). Full detail sits in [Audit/inventory.md](Audit/inventory.md).
+
+## References
+
+Full detail sits in [PLAN.md](PLAN.md) and [Audit/inventory.md](Audit/inventory.md).
+
+## Citing the project
+
+To cite this library, use:
+
+```bibtex
+@misc{lean-geometry-pde,
+  author = {Dackam, Richardson and the Physics in Lean community},
+  title = {lean-geometry-pde: Geometry and PDE Tools for Mathlib},
+  year = {2026},
+  publisher = {GitHub},
+  journal = {GitHub repository},
+  howpublished = {\url{https://github.com/richardsondx/lean-geometry-pde}},
+}
+```
+
+Cite the hub for the program as a whole. Cite this repo for this library only.
 
 ## Author
 
