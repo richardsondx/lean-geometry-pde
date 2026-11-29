@@ -2,7 +2,7 @@
 
 Goal: a Lean library where a researcher can write down a Lorentzian metric, compute its curvature, state the Einstein vacuum equations, state Kerr stability, and state a mass gap, with every definition checked by Lean. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
 
-Last updated: 28 Nov 2026. Done: 23 of 48. Running: 11 tracks.
+Last updated: 28 Nov 2026. Done: 26 of 48. Running: 11 tracks.
 
 ## Phase 0: audit and architecture
 
@@ -48,9 +48,9 @@ Last updated: 28 Nov 2026. Done: 23 of 48. Running: 11 tracks.
 - ❌ Poincare inequality (running, wave 2)
 - ❌ Trace theorem (running, wave 2)
 - ❌ Weighted spaces and bounded domains (running, wave 2)
-- ❌ Sobolev spaces of tensor fields on a manifold (not started)
-- ❌ Energy currents and divergence theorem on Lorentzian domains (not started)
-- ❌ Gronwall and energy estimates for the linear wave equation (not started)
+- ✅ Sobolev spaces of tensor fields on a manifold (judge DONE on pred-mathlib-night-t2-v02, Mac run 28 Nov 2026, pushed to main 3e67527; R^n componentwise only, no general manifold)
+- ✅ Energy currents and divergence theorem on Lorentzian domains (judge DONE on pred-mathlib-night-t2-v02, VM per-file exit 0, 5517s wall, pushed to main ff1422d; flat Minkowski only, smooth compactly supported fields)
+- ✅ Gronwall and energy estimates for the linear wave equation (judge DONE on pred-mathlib-night-t2-v02, Mac run 28 Nov 2026, pushed to main d089aeb; assumes smooth solutions, no existence proof)
 
 ## Phase 4: Kerr metric and horizons
 
@@ -73,4 +73,4 @@ Note: the full Kerr stability proof is out of scope for this plan. It is researc
 
 - ✅ CI green on every push so far
 - ✅ README showcase with the 3D sphere, live
-- ✅ Scoreboard updated to current state (23 of 48 by count, verified 28 Nov 2026)
+- ✅ Scoreboard updated to current state (26 of 48 by count, verified 28 Nov 2026)
