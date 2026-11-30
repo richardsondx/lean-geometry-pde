@@ -73,4 +73,4 @@ Note: the full Kerr stability proof is out of scope for this plan. It is researc
 
 - ✅ CI green on every push so far
 - ✅ README showcase with the 3D sphere, live
-- ✅ Scoreboard updated to current state (26 of 48 by count, verified 28 Nov 2026)
+- ✅ Scoreboard updated to current state (36 of 48 by count, verified 29 Nov 2026)

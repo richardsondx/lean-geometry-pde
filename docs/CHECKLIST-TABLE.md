@@ -83,17 +83,17 @@ Source: docs/CHECKLIST.md, live fetch 29 Nov 2026. Every row maps in order to on
 | --- | --- | --- |
 | CI green | Green on every push so far | Done |
 | README showcase with the 3D sphere | Live | Done |
-| Scoreboard updated | 26 of 48 by count, verified 28 Nov 2026 | Done |
+| Scoreboard updated | 36 of 48 by count, verified 29 Nov 2026 | Done |
 
 ## Counts
 
 - Phase 0: 3 of 4 done.
-- Phase 1: 6 of 16 done.
-- Phase 2: 4 of 5 done.
+- Phase 1: 13 of 16 done.
+- Phase 2: 5 of 5 done.
 - Phase 3: 6 of 11 done.
 - Phase 4: 1 of 4 done.
-- Phase 5: 3 of 5 done.
+- Phase 5: 5 of 5 done.
 - Repo and proof of work: 3 of 3 done.
-- Total: 26 of 48 done, 22 remaining.
+- Total: 36 of 48 done, 12 remaining.
 
 Note: the full Kerr stability proof is out of scope for this plan. It is research, not a checklist item.

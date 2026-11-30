@@ -20,7 +20,7 @@ This project is part of [Physics in Lean](https://github.com/richardsondx/physic
 
 ## Status
 
-Built in part. 26 of 48 checklist items done, 28 Nov 2026.
+Built in part. 36 of 48 checklist items done, 29 Nov 2026.
 
 - Phase 0 audit: DONE, 26 Nov 2026. 33 present, 9 absent, 1 satellite.
 - Signature lock: DONE, 26 Nov 2026. (p, q) = (pluses, minuses), Lorentzian (3, 1), Riemannian (n, 0).
@@ -30,7 +30,7 @@ Built in part. 26 of 48 checklist items done, 28 Nov 2026.
 - Phase 3 Sobolev first slice: DONE (v02), 28 Nov 2026, pushed, CI green. Carrier design DONE (v03). Bridge proof, embeddings, weighted running.
 - Phase 4 Kerr: Ric = 0 running, verdict pending. Horizons located, proved 25 Nov 2026.
 - Phase 5 stability scaffolding: running.
-- Checklist: [docs/CHECKLIST.md](docs/CHECKLIST.md), 26 of 48 done, 28 Nov 2026.
+- Checklist: [docs/CHECKLIST.md](docs/CHECKLIST.md), 36 of 48 done, 29 Nov 2026.
 - Full table: [docs/CHECKLIST-TABLE.md](docs/CHECKLIST-TABLE.md), all 48 items, 26 done, 22 remaining.
 
 | Phase | Done | Remaining |
