@@ -2,7 +2,7 @@
 
 Goal: a Lean library where a researcher can write down a Lorentzian metric, compute its curvature, state the Einstein vacuum equations, state Kerr stability, and state a mass gap, with every definition checked by Lean. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
 
-Last updated: 29 Nov 2026. Done: 36 of 48. Running: 3 tracks.
+Last updated: 30 Nov 2026. Done: 39 of 48. Running: 3 tracks.
 
 ## Phase 0: audit and architecture
 
@@ -55,9 +55,9 @@ Last updated: 29 Nov 2026. Done: 36 of 48. Running: 3 tracks.
 ## Phase 4: Kerr metric and horizons
 
 - ✅ Horizons located: Delta = 0 at r+ and r-, Sigma positive at r+ (proved 25 Nov 2026)
-- ❌ Kerr Ric = 0 on a regular chart (running, Track B)
-- ❌ Coordinate poles and ring singularity handled explicitly (in Track B)
-- ❌ Kerr files pushed to the repo (KerrMetric.lean lives in the run folder only)
+- ✅ Kerr Ric = 0 on a regular chart (judge DONE on pred-kerr-mac-cycle3-v03, Mac run 30 Nov 2026; 16 theorems kerrRicci_eq_zero_00 through kerrRicci_eq_zero_33 plus kerrRicci_eq_zero, exit 0, standard axioms only; regular exterior chart only, r > r+)
+- ✅ Coordinate poles and ring singularity handled explicitly (IsKerrChartPoint: r > r+ and Real.sin θ ≠ 0, lines 115-116; sigma_pos_of_chart lines 173-175; ring singularity Σ = 0 only at r = 0, θ = π / 2, excluded by r > r+ > 0, header lines 80-83)
+- ✅ Kerr files pushed to the repo (KerrMetric.lean in lean-phase1/PseudoRiemannian/, pushed 30 Nov 2026)
 
 ## Phase 5: decay and stability scaffolding
 
@@ -73,4 +73,4 @@ Note: the full Kerr stability proof is out of scope for this plan. It is researc
 
 - ✅ CI green on every push so far
 - ✅ README showcase with the 3D sphere, live
-- ✅ Scoreboard updated to current state (36 of 48 by count, verified 29 Nov 2026)
+- ✅ Scoreboard updated to current state (39 of 48 by count, verified 30 Nov 2026)

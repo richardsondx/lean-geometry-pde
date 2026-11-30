@@ -20,7 +20,7 @@ This project is part of [Physics in Lean](https://github.com/richardsondx/physic
 
 ## Status
 
-Built in part. 36 of 48 checklist items done, 29 Nov 2026.
+Built in part. 39 of 48 checklist items done, 30 Nov 2026.
 
 - Phase 0 audit: DONE, 26 Nov 2026. 33 present, 9 absent, 1 satellite.
 - Signature lock: DONE, 26 Nov 2026. (p, q) = (pluses, minuses), Lorentzian (3, 1), Riemannian (n, 0).
@@ -28,10 +28,10 @@ Built in part. 36 of 48 checklist items done, 29 Nov 2026.
 - Phase 1 build: GAP (v01). Modules compile, sphere test DONE in spherical form. Close-out running.
 - Phase 2 Einstein: DONE narrow (v01), 28 Nov 2026, pushed, CI green. API job and divergence-free running.
 - Phase 3 Sobolev first slice: DONE (v02), 28 Nov 2026, pushed, CI green. Carrier design DONE (v03). Bridge proof, embeddings, weighted running.
-- Phase 4 Kerr: Ric = 0 running, verdict pending. Horizons located, proved 25 Nov 2026.
+- Phase 4 Kerr: Ric = 0 proved on a regular chart, poles and ring singularity handled, files pushed, 30 Nov 2026. Horizons located, proved 25 Nov 2026.
 - Phase 5 stability scaffolding: running.
-- Checklist: [docs/CHECKLIST.md](docs/CHECKLIST.md), 36 of 48 done, 29 Nov 2026.
-- Full table: [docs/CHECKLIST-TABLE.md](docs/CHECKLIST-TABLE.md), all 48 items, 36 done, 12 remaining.
+- Checklist: [docs/CHECKLIST.md](docs/CHECKLIST.md), 39 of 48 done, 30 Nov 2026.
+- Full table: [docs/CHECKLIST-TABLE.md](docs/CHECKLIST-TABLE.md), all 48 items, 39 done, 9 remaining.
 
 | Phase | Done | Remaining |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Built in part. 36 of 48 checklist items done, 29 Nov 2026.
 | Phase 1: Lorentzian metric, Levi-Civita, Ricci | 13 of 16 | 10 items, incl. Riemann, Ricci, scalar for general metrics, Bianchi, Mathlib merge |
 | Phase 2: Einstein equations and Ricci flat | 5 of 5 | Einstein tensor divergence-free from Bianchi |
 | Phase 3: Sobolev, energy estimates, PDE tools | 6 of 11 | Bridge proof, embedding, Poincare, trace, weighted spaces |
-| Phase 4: Kerr metric and horizons | 1 of 4 | Kerr Ric = 0, poles and ring singularity, Kerr files pushed |
+| Phase 4: Kerr metric and horizons | 4 of 4 | None |
 | Phase 5: decay and stability scaffolding | 5 of 5 | Stability statement, gap file |
 | Repo and proof of work | 3 of 3 | None |
 

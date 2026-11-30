@@ -1,6 +1,6 @@
 # Checklist table: build the geometry and PDE layer Mathlib lacks
 
-Source: docs/CHECKLIST.md, live fetch 29 Nov 2026. Every row maps in order to one checklist bullet. Done: 36 of 48. Remaining: 12 of 48. Last updated: 29 Nov 2026. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
+Source: docs/CHECKLIST.md, live fetch 30 Nov 2026. Every row maps in order to one checklist bullet. Done: 39 of 48. Remaining: 9 of 48. Last updated: 30 Nov 2026. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
 
 ## Phase 0: audit and architecture
 
@@ -63,9 +63,9 @@ Source: docs/CHECKLIST.md, live fetch 29 Nov 2026. Every row maps in order to on
 | Item | What it is | Status |
 | --- | --- | --- |
 | Horizons located | Delta = 0 at r+ and r-, Sigma positive at r+, proved 25 Nov 2026 | Done |
-| Kerr Ric = 0 on a regular chart | Running, Track B | Remaining |
-| Coordinate poles and ring singularity | Handled explicitly, in Track B | Remaining |
-| Kerr files pushed to the repo | KerrMetric.lean lives in the run folder only | Remaining |
+| Kerr Ric = 0 on a regular chart | Judge DONE 30 Nov 2026, 16 components plus kerrRicci_eq_zero, exit 0, standard axioms only, regular exterior chart only | Done |
+| Coordinate poles and ring singularity | Handled explicitly: IsKerrChartPoint r > r+ and sin θ ≠ 0, sigma_pos_of_chart, ring singularity excluded by r > r+ > 0 | Done |
+| Kerr files pushed to the repo | KerrMetric.lean in lean-phase1/PseudoRiemannian/, pushed 30 Nov 2026 | Done |
 
 ## Phase 5: decay and stability scaffolding
 
@@ -83,7 +83,7 @@ Source: docs/CHECKLIST.md, live fetch 29 Nov 2026. Every row maps in order to on
 | --- | --- | --- |
 | CI green | Green on every push so far | Done |
 | README showcase with the 3D sphere | Live | Done |
-| Scoreboard updated | 36 of 48 by count, verified 29 Nov 2026 | Done |
+| Scoreboard updated | 39 of 48 by count, verified 30 Nov 2026 | Done |
 
 ## Counts
 
@@ -91,9 +91,9 @@ Source: docs/CHECKLIST.md, live fetch 29 Nov 2026. Every row maps in order to on
 - Phase 1: 13 of 16 done.
 - Phase 2: 5 of 5 done.
 - Phase 3: 6 of 11 done.
-- Phase 4: 1 of 4 done.
+- Phase 4: 4 of 4 done.
 - Phase 5: 5 of 5 done.
 - Repo and proof of work: 3 of 3 done.
-- Total: 36 of 48 done, 12 remaining.
+- Total: 39 of 48 done, 9 remaining.
 
 Note: the full Kerr stability proof is out of scope for this plan. It is research, not a checklist item.
