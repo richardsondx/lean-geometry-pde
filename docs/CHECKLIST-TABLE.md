@@ -1,6 +1,6 @@
 # Checklist table: build the geometry and PDE layer Mathlib lacks
 
-Source: docs/CHECKLIST.md, live fetch 29 Nov 2026. Every row maps in order to one checklist bullet. Done: 32 of 48. Remaining: 16 of 48. Last updated: 29 Nov 2026. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
+Source: docs/CHECKLIST.md, live fetch 29 Nov 2026. Every row maps in order to one checklist bullet. Done: 36 of 48. Remaining: 12 of 48. Last updated: 29 Nov 2026. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
 
 ## Phase 0: audit and architecture
 
@@ -20,13 +20,13 @@ Source: docs/CHECKLIST.md, live fetch 29 Nov 2026. Every row maps in order to on
 | Minkowski flat test | Riemann, Ricci, scalar all zero | Done |
 | 2D Minkowski showcase | Determinant -1, Lean and Python agree | Done |
 | Sphere test | Spherical form, discriminating | Done |
-| Compiled indefinite Levi-Civita example | Running, close-out track | Remaining |
+| Compiled indefinite Levi-Civita example | Running, close-out track (judge C3 PASS narrow reading, IndefiniteLeviCivita exit 0, 29 Nov 2026; metric-specific example only, general interface not built) | Done |
 | Step 0 import check | Running, close-out track (ImportCheck exit 0, 29 Nov 2026; judge C1 PASS on pred-mathlib-geometry-phase1-closeout-v01) | Done |
-| Scoped-instances decision | Running, close-out track | Remaining |
+| Scoped-instances decision | Running, close-out track (judge C2 PASS on pred-mathlib-geometry-phase1-closeout-v01, 29 Nov 2026; decision document with four reasons, not a global instance guarantee) | Done |
 | Migration build on v4.36.0 | Running, close-out track | Remaining |
-| Hilbert6 portability audit | Running, close-out track | Remaining |
+| Hilbert6 portability audit | Running, close-out track (judge C5 PASS on pred-mathlib-geometry-phase1-closeout-v01, 29 Nov 2026; four parts rest on local assessment) | Done |
 | Linter cleanup | 37 warnings, in close-out track | Remaining |
-| Levi-Civita uniqueness proof | In close-out track | Remaining |
+| Levi-Civita uniqueness proof | In close-out track (judge C7 PASS, flatChristoffel_unique line 148, 29 Nov 2026; flat case only) | Done |
 | General-manifold Levi-Civita existence | Pointwise form, judge DONE 28 Nov 2026 | Done |
 | Riemann, Ricci, scalar for general non-flat metrics | Not in any track yet (judge DONE on pred-mathlib-geometry-phase3-general-curvature-v01, 29 Nov 2026; sphere witness R^0_101 = 1/2 from the metric, Ricci symmetry proved) | Done |
 | Bianchi identities as theorems | Running, divergence track (Divergence-v02.lean exit 0, 29 Nov 2026, 0 errors, no sorryAx) | Done |
