@@ -2,7 +2,7 @@
 
 Goal: a Lean library where a researcher can write down a Lorentzian metric, compute its curvature, state the Einstein vacuum equations, state Kerr stability, and state a mass gap, with every definition checked by Lean. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
 
-Last updated: 1 Dec 2026. Done: 45 of 48. Running: 3 tracks.
+Last updated: 1 Dec 2026. Done: 46 of 48. Running: 2 tracks.
 
 ## Phase 0: audit and architecture
 
@@ -43,7 +43,7 @@ Last updated: 1 Dec 2026. Done: 45 of 48. Running: 3 tracks.
 - ✅ W^{1,2} first slice: weak derivatives, norm, Hilbert structure
 - ✅ Bridge stated forward-only, h tied to the Bessel witness
 - ✅ Carrier design: parameterized W^{k,p}, rewrite decision
-- ❌ Bridge proof, H^1 = W^{1,2} (running, wave 2)
+- ✅ Bridge proof, H^1 = W^{1,2} (judge DONE on pred-bridge-restore-thin-v02, Mac run 1 Dec 2026; SobolevSlice exit 0 against live carriers, standard axioms only; thin API restored, full root build exit 0)
 - ✅ Sobolev embedding H^1(R^3) into L^6 (judge DONE on pred-embeddings-trace-v01, Mac run 1 Dec 2026; sobolev_embedding_closure exit 0, standard axioms only; closure form into L^6 only)
 - ✅ Poincare inequality (judge DONE on pred-embeddings-trace-v01, Mac run 1 Dec 2026; poincare_dirichlet exit 0, standard axioms only; bounded domain, zero-trace subspace only)
 - ✅ Trace theorem (judge DONE on pred-embeddings-trace-v01, Mac run 1 Dec 2026; trace_ftc exit 0, standard axioms only; unit cube face, smooth functions only)
@@ -73,4 +73,4 @@ Note: the full Kerr stability proof is out of scope for this plan. It is researc
 
 - ✅ CI green on every push so far
 - ✅ README showcase with the 3D sphere, live
-- ✅ Scoreboard updated to current state (45 of 48 by count, verified 1 Dec 2026)
+- ✅ Scoreboard updated to current state (46 of 48 by count, verified 1 Dec 2026)

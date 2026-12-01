@@ -1,6 +1,6 @@
 # Checklist table: build the geometry and PDE layer Mathlib lacks
 
-Source: docs/CHECKLIST.md, live fetch 1 Dec 2026. Every row maps in order to one checklist bullet. Done: 45 of 48. Remaining: 3 of 48. Last updated: 1 Dec 2026. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
+Source: docs/CHECKLIST.md, live fetch 1 Dec 2026. Every row maps in order to one checklist bullet. Done: 46 of 48. Remaining: 2 of 48. Last updated: 1 Dec 2026. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
 
 ## Phase 0: audit and architecture
 
@@ -49,7 +49,7 @@ Source: docs/CHECKLIST.md, live fetch 1 Dec 2026. Every row maps in order to one
 | W^{1,2} first slice | Weak derivatives, norm, Hilbert structure | Done |
 | Bridge stated forward-only | h tied to the Bessel witness | Done |
 | Carrier design | Parameterized W^{k,p}, rewrite decision | Done |
-| Bridge proof, H^1 = W^{1,2} | Running, wave 2 | Remaining |
+| Bridge proof, H^1 = W^{1,2} | Judge DONE 1 Dec 2026, sobolevBridge_proved exit 0, standard axioms only, thin API restored | Done |
 | Sobolev embedding H^1(R^3) into L^6 | Judge DONE 1 Dec 2026, sobolev_embedding_closure exit 0, standard axioms only, closure form into L^6 only | Done |
 | Poincare inequality | Judge DONE 1 Dec 2026, poincare_dirichlet exit 0, standard axioms only, bounded domain, zero-trace subspace only | Done |
 | Trace theorem | Judge DONE 1 Dec 2026, trace_ftc exit 0, standard axioms only, unit cube face, smooth functions only | Done |
@@ -83,17 +83,17 @@ Source: docs/CHECKLIST.md, live fetch 1 Dec 2026. Every row maps in order to one
 | --- | --- | --- |
 | CI green | Green on every push so far | Done |
 | README showcase with the 3D sphere | Live | Done |
-| Scoreboard updated | 45 of 48 by count, verified 1 Dec 2026 | Done |
+| Scoreboard updated | 46 of 48 by count, verified 1 Dec 2026 | Done |
 
 ## Counts
 
 - Phase 0: 3 of 4 done.
 - Phase 1: 15 of 16 done.
 - Phase 2: 5 of 5 done.
-- Phase 3: 10 of 11 done.
+- Phase 3: 11 of 11 done.
 - Phase 4: 4 of 4 done.
 - Phase 5: 5 of 5 done.
 - Repo and proof of work: 3 of 3 done.
-- Total: 45 of 48 done, 3 remaining.
+- Total: 46 of 48 done, 2 remaining.
 
 Note: the full Kerr stability proof is out of scope for this plan. It is research, not a checklist item.
