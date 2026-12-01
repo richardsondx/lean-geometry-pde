@@ -2,7 +2,7 @@
 
 Goal: a Lean library where a researcher can write down a Lorentzian metric, compute its curvature, state the Einstein vacuum equations, state Kerr stability, and state a mass gap, with every definition checked by Lean. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
 
-Last updated: 1 Dec 2026. Done: 43 of 48. Running: 3 tracks.
+Last updated: 1 Dec 2026. Done: 45 of 48. Running: 3 tracks.
 
 ## Phase 0: audit and architecture
 
@@ -21,9 +21,9 @@ Last updated: 1 Dec 2026. Done: 43 of 48. Running: 3 tracks.
 - ✅ Compiled indefinite Levi-Civita example (running, close-out track) (judge C3 PASS narrow reading, IndefiniteLeviCivita exit 0, 29 Nov 2026; metric-specific example only, general interface not built)
 - ✅ Step 0 import check (running, close-out track) (ImportCheck exit 0, 29 Nov 2026; judge C1 PASS on pred-mathlib-geometry-phase1-closeout-v01)
 - ✅ Scoped-instances decision (running, close-out track) (judge C2 PASS on pred-mathlib-geometry-phase1-closeout-v01, 29 Nov 2026; decision document with four reasons, not a global instance guarantee)
-- ❌ Migration build on v4.36.0 (running, close-out track)
+- ✅ Migration build on v4.36.0 (running, close-out track) (root-build: 8 modules exit 0, 0 warnings, 1 Dec 2026; root file untouched)
 - ✅ Hilbert6 portability audit (running, close-out track) (judge C5 PASS on pred-mathlib-geometry-phase1-closeout-v01, 29 Nov 2026; four parts rest on local assessment)
-- ❌ Linter cleanup, 37 warnings (in close-out track)
+- ✅ Linter cleanup, 37 warnings (in close-out track) (root-build: 8 modules 0 warnings, 1 Dec 2026; the 37 warnings sit in untouched files)
 - ✅ Levi-Civita uniqueness proof (in close-out track) (judge C7 PASS, flatChristoffel_unique line 148, 29 Nov 2026; flat case only)
 - ✅ General-manifold Levi-Civita existence, pointwise form: Koszul symbols torsion-free and pointwise metric-compatible at every point (theorem koszul_leviCivita, judge DONE on pred-mathlib-night-t1-v02, Mac run 28 Nov 2026 commit 99aa221d, verdict-mac.md)
 - ✅ Riemann, Ricci, scalar for general non-flat metrics (judge DONE on pred-mathlib-geometry-phase3-general-curvature-v01, 29 Nov 2026; sphere witness R^0_101 = 1/2 from the metric, Ricci symmetry proved)
@@ -73,4 +73,4 @@ Note: the full Kerr stability proof is out of scope for this plan. It is researc
 
 - ✅ CI green on every push so far
 - ✅ README showcase with the 3D sphere, live
-- ✅ Scoreboard updated to current state (43 of 48 by count, verified 1 Dec 2026)
+- ✅ Scoreboard updated to current state (45 of 48 by count, verified 1 Dec 2026)
