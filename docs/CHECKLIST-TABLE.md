@@ -1,6 +1,6 @@
 # Checklist table: build the geometry and PDE layer Mathlib lacks
 
-Source: docs/CHECKLIST.md, live fetch 30 Nov 2026. Every row maps in order to one checklist bullet. Done: 39 of 48. Remaining: 9 of 48. Last updated: 30 Nov 2026. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
+Source: docs/CHECKLIST.md, live fetch 1 Dec 2026. Every row maps in order to one checklist bullet. Done: 40 of 48. Remaining: 8 of 48. Last updated: 1 Dec 2026. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
 
 ## Phase 0: audit and architecture
 
@@ -53,7 +53,7 @@ Source: docs/CHECKLIST.md, live fetch 30 Nov 2026. Every row maps in order to on
 | Sobolev embedding H^1(R^3) into L^6 | Running, wave 2 | Remaining |
 | Poincare inequality | Running, wave 2 | Remaining |
 | Trace theorem | Running, wave 2 | Remaining |
-| Weighted spaces and bounded domains | Running, wave 2 | Remaining |
+| Weighted spaces and bounded domains | Judge DONE 1 Dec 2026, unit ball in R^3 only | Done |
 | Sobolev spaces of tensor fields on a manifold | Judge DONE 28 Nov 2026, R^n componentwise only | Done |
 | Energy currents and divergence theorem | On Lorentzian domains, judge DONE 28 Nov 2026, flat Minkowski only | Done |
 | Gronwall and energy estimates | Linear wave equation, judge DONE 28 Nov 2026, smooth solutions only | Done |
@@ -83,17 +83,17 @@ Source: docs/CHECKLIST.md, live fetch 30 Nov 2026. Every row maps in order to on
 | --- | --- | --- |
 | CI green | Green on every push so far | Done |
 | README showcase with the 3D sphere | Live | Done |
-| Scoreboard updated | 39 of 48 by count, verified 30 Nov 2026 | Done |
+| Scoreboard updated | 40 of 48 by count, verified 1 Dec 2026 | Done |
 
 ## Counts
 
 - Phase 0: 3 of 4 done.
 - Phase 1: 13 of 16 done.
 - Phase 2: 5 of 5 done.
-- Phase 3: 6 of 11 done.
+- Phase 3: 7 of 11 done.
 - Phase 4: 4 of 4 done.
 - Phase 5: 5 of 5 done.
 - Repo and proof of work: 3 of 3 done.
-- Total: 39 of 48 done, 9 remaining.
+- Total: 40 of 48 done, 8 remaining.
 
 Note: the full Kerr stability proof is out of scope for this plan. It is research, not a checklist item.
