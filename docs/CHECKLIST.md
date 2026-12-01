@@ -2,7 +2,7 @@
 
 Goal: a Lean library where a researcher can write down a Lorentzian metric, compute its curvature, state the Einstein vacuum equations, state Kerr stability, and state a mass gap, with every definition checked by Lean. Baseline: Mathlib v4.36.0. Acceptance for every item: Lean exit 0, no sorry, axioms only propext, Classical.choice, Quot.sound.
 
-Last updated: 1 Dec 2026. Done: 40 of 48. Running: 3 tracks.
+Last updated: 1 Dec 2026. Done: 43 of 48. Running: 3 tracks.
 
 ## Phase 0: audit and architecture
 
@@ -44,9 +44,9 @@ Last updated: 1 Dec 2026. Done: 40 of 48. Running: 3 tracks.
 - ✅ Bridge stated forward-only, h tied to the Bessel witness
 - ✅ Carrier design: parameterized W^{k,p}, rewrite decision
 - ❌ Bridge proof, H^1 = W^{1,2} (running, wave 2)
-- ❌ Sobolev embedding H^1(R^3) into L^6 (running, wave 2)
-- ❌ Poincare inequality (running, wave 2)
-- ❌ Trace theorem (running, wave 2)
+- ✅ Sobolev embedding H^1(R^3) into L^6 (judge DONE on pred-embeddings-trace-v01, Mac run 1 Dec 2026; sobolev_embedding_closure exit 0, standard axioms only; closure form into L^6 only)
+- ✅ Poincare inequality (judge DONE on pred-embeddings-trace-v01, Mac run 1 Dec 2026; poincare_dirichlet exit 0, standard axioms only; bounded domain, zero-trace subspace only)
+- ✅ Trace theorem (judge DONE on pred-embeddings-trace-v01, Mac run 1 Dec 2026; trace_ftc exit 0, standard axioms only; unit cube face, smooth functions only)
 - ✅ Weighted spaces and bounded domains (judge DONE on pred-weighted-v01, Mac run 30 Nov 2026; SobolevWeight exit 0, SobolevUnweighted exit 0, SobolevUnweightedV03 exit 0, 0 sorry, standard axioms only; unit ball in R^3 only)
 - ✅ Sobolev spaces of tensor fields on a manifold (judge DONE on pred-mathlib-night-t2-v02, Mac run 28 Nov 2026, pushed to main 3e67527; R^n componentwise only, no general manifold)
 - ✅ Energy currents and divergence theorem on Lorentzian domains (judge DONE on pred-mathlib-night-t2-v02, VM per-file exit 0, 5517s wall, pushed to main ff1422d; flat Minkowski only, smooth compactly supported fields)
@@ -73,4 +73,4 @@ Note: the full Kerr stability proof is out of scope for this plan. It is researc
 
 - ✅ CI green on every push so far
 - ✅ README showcase with the 3D sphere, live
-- ✅ Scoreboard updated to current state (40 of 48 by count, verified 1 Dec 2026)
+- ✅ Scoreboard updated to current state (43 of 48 by count, verified 1 Dec 2026)
