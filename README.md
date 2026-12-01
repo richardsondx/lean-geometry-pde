@@ -1,6 +1,8 @@
 # lean-geometry-pde
 
 [![Lean](https://github.com/richardsondx/lean-geometry-pde/actions/workflows/lean.yml/badge.svg)](https://github.com/richardsondx/lean-geometry-pde/actions/workflows/lean.yml)
+[![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-blue)](https://github.com/leanprover/lean4/releases/tag/v4.36.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Geometry and PDE tools for Mathlib. Pseudo-Riemannian metrics and curvature for any signature, Sobolev spaces on manifolds, and energy estimates for the wave equation. For the Einstein equations, wave equations, and Yang-Mills.
 

@@ -24,7 +24,10 @@ jobs:
 
       - name: Build
         working-directory: lean-phase1
-        run: lake build
+        shell: bash
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.log
 
       - name: Check for sorry
         working-directory: lean-phase1
@@ -34,3 +37,9 @@ jobs:
             exit 1
           fi
           echo "no sorry"
+
+      - name: Report linter warnings
+        working-directory: lean-phase1
+        run: |
+          count=$(grep -c "warning:" build.log || echo 0)
+          echo "Lean warnings: $count"
