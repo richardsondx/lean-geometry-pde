@@ -1,7 +1,15 @@
 /-
 Copyright (c) 2026 Richardson Dackam. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
 
+module
+
+public import PseudoRiemannian.Metric
+public import PseudoRiemannian.LeviCivita
+
+/-!
 # Minkowski property test
 
 What is proved here, for the Minkowski metric on `R^4` with signature `(3, 1)`:
@@ -19,8 +27,7 @@ Novelty tier: Tier 2, incremental API.
 Lean 4.36.0, Mathlib v4.36.0.
 -/
 
-import PseudoRiemannian.Metric
-import PseudoRiemannian.LeviCivita
+@[expose] public section
 
 open Module Finset
 

@@ -1,7 +1,19 @@
 /-
 Copyright (c) 2026 Richardson Dackam. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
 
+module
+
+public import PseudoRiemannian.LeviCivita
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.FDeriv.Linear
+
+/-!
 # Ricci and scalar curvature of the unit 2-sphere in spherical coordinates
 
 What is proved here: for the unit 2-sphere in spherical coordinates
@@ -52,11 +64,7 @@ works for a general non-constant connection.
 Lean 4.36.0, Mathlib v4.36.0.
 -/
 
-import PseudoRiemannian.LeviCivita
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.FDeriv.Linear
+@[expose] public section
 
 open Module Finset
 open scoped BigOperators
@@ -180,9 +188,9 @@ theorem sphKoszul_eq_explicit (y : Fin 2 → ℝ) (hs : Real.sin (y 0) ≠ 0)
     (i k j : Fin 2) :
     sphKoszulGamma y i k j = sphGammaExplicit y i k j := by
   fin_cases i <;> fin_cases k <;> fin_cases j <;>
-    simp [sphKoszulGamma, Fin.sum_univ_two, sphMetric_fderiv, sphInvMetric,
+    simp [sphKoszulGamma, sphMetric_fderiv, sphInvMetric,
       sphGammaExplicit] <;>
-    try field_simp [hs] <;> ring
+    field_simp [hs]
 
 /-- Partial derivatives of the explicit spherical symbols. -/
 theorem sphGammaExplicit_fderiv (y : Fin 2 → ℝ) (hs : Real.sin (y 0) ≠ 0)
@@ -207,7 +215,7 @@ theorem sphGammaExplicit_fderiv (y : Fin 2 → ℝ) (hs : Real.sin (y 0) ≠ 0)
         if k = 0 then Real.cos (y 0) ^ 2 - Real.sin (y 0) ^ 2 else 0 :=
     fderiv_sin_cos y
   fin_cases i <;> fin_cases k <;> fin_cases j <;> fin_cases m <;>
-    simp [sphGammaExplicit, hct, hcti, hsc]
+    simp [sphGammaExplicit, hct, hsc]
 
 /-- The Koszul-derived symbols have the same partial derivatives as the
 explicit symbols at any point with `sin θ ≠ 0`: the two symbol fields
@@ -265,9 +273,10 @@ theorem sphGammaExplicit_metricCompatible_pointwise (y : Fin 2 → ℝ)
       ∑ l, (sphGammaExplicit y l k i * sphMetric y l j +
         sphGammaExplicit y l k j * sphMetric y i l) := by
   fin_cases i <;> fin_cases j <;> fin_cases k <;>
-    simp [sphMetric_fderiv, fderiv_sin_sq, Fin.sum_univ_two, sphGammaExplicit,
+    simp [fderiv_sin_sq, Fin.sum_univ_two, sphGammaExplicit,
       sphMetric] <;>
-    try field_simp [hs] <;> ring
+    field_simp [hs]
+  all_goals ring
 
 /-- The Koszul-derived symbols satisfy the metric-compatibility identity
 at each point with `sin θ ≠ 0`. -/
@@ -284,8 +293,7 @@ theorem sphMetric_at_point (i j : Fin 2) :
     sphMetric sphPoint i j =
       if i = j then (if i = 0 then (1 : ℝ) else 1 / 2) else 0 := by
   fin_cases i <;> fin_cases j <;>
-    simp [sphMetric, sphPoint, Real.sin_pi_div_four, sqrt_two_div_two_sq] <;>
-    norm_num [Real.sq_sqrt]
+    simp [sphMetric, sphPoint, Real.sin_pi_div_four, sqrt_two_div_two_sq]
 
 /-- The stated inverse metric is the inverse of the metric at the
 chosen point. -/
@@ -293,9 +301,8 @@ theorem sphInvMetric_at_point (i j : Fin 2) :
     ∑ l, sphMetric sphPoint i l * sphInvMetric sphPoint l j =
       if i = j then (1 : ℝ) else 0 := by
   fin_cases i <;> fin_cases j <;>
-    simp [Fin.sum_univ_two, sphMetric, sphInvMetric, sphPoint,
-      Real.sin_pi_div_four] <;>
-    norm_num [Real.sq_sqrt]
+    simp [sphMetric, sphInvMetric, sphPoint,
+      Real.sin_pi_div_four]
 
 /-- `sin θ cos θ = 1 / 2` at `θ = π / 4`. -/
 theorem sin_cos_pi_div_four :
@@ -318,8 +325,7 @@ theorem sphGammaExplicit_at_point (i k j : Fin 2) :
       else if i = 1 ∧ ((k = 0 ∧ j = 1) ∨ (k = 1 ∧ j = 0)) then 1 else 0 := by
   have h0 : sphPoint 0 = Real.pi / 4 := by simp [sphPoint]
   fin_cases i <;> fin_cases k <;> fin_cases j <;>
-    simp [sphGammaExplicit, h0, sqrt_two_div_two_mul, sqrt_two_div_two_div] <;>
-    norm_num
+    simp [sphGammaExplicit, h0, sqrt_two_div_two_mul]; norm_num
 
 /-- The Koszul-derived symbols at the chosen point. -/
 theorem sphKoszulGamma_at_point (i k j : Fin 2) :
@@ -359,9 +365,10 @@ theorem sphGammaExplicit_riemann (y : Fin 2 → ℝ) (hs : Real.sin (y 0) ≠ 0)
     fderiv_sin_cos y
   unfold riemannComponents
   fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-    simp [hfd, hct, hcti, hsc, sphGammaExplicit, sphMetric, Fin.sum_univ_two,
-      Real.sin_sq_add_cos_sq] <;>
-    try field_simp [hs] <;> simp only [Real.sin_sq] <;> ring
+    simp [hct, hsc, sphGammaExplicit, sphMetric, Fin.sum_univ_two] <;>
+    field_simp [hs]
+  all_goals simp only [Real.sin_sq]
+  all_goals ring
 
 /-- Riemann components for the Koszul-derived symbols. -/
 theorem sphKoszul_riemann (y : Fin 2 → ℝ) (hs : Real.sin (y 0) ≠ 0)
@@ -372,7 +379,7 @@ theorem sphKoszul_riemann (y : Fin 2 → ℝ) (hs : Real.sin (y 0) ≠ 0)
   unfold riemannComponents
   rw [sphKoszul_fderiv_eq y hs i l j k, sphKoszul_fderiv_eq y hs i k j l]
   simp only [sphKoszul_eq_explicit y hs]
-  show riemannComponents 2 sphGammaExplicit y i j k l = _
+  change riemannComponents 2 sphGammaExplicit y i j k l = _
   exact sphGammaExplicit_riemann y hs i j k l
 
 /-- Ricci components for the Koszul-derived symbols: `Ric = g` at every
@@ -394,7 +401,7 @@ theorem sphKoszul_scalar_at_point :
     scalarCurvature 2 sphKoszulGamma (sphInvMetric sphPoint) sphPoint = 2 := by
   simp [scalarCurvature, Fin.sum_univ_two, sphKoszul_ricci_at_point,
     sphInvMetric, sphMetric_at_point, sphPoint, Real.sin_pi_div_four,
-    sqrt_two_div_two_sq, div_pow, Real.sq_sqrt]
+    div_pow, Real.sq_sqrt]
   norm_num
 
 #print axioms sphKoszul_eq_explicit

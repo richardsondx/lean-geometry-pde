@@ -1,4 +1,17 @@
 /-
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
+
+module
+
+public import Mathlib.Analysis.Distribution.Distribution
+public import Mathlib.Analysis.Distribution.Sobolev
+public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.MeasureTheory.Function.L2Space
+
+/-!
 Sobolev first slice: weak derivatives, W^{1,2}, and the H^1 bridge statement.
 Run: stage2-mathlib-geometry-phase3-sobolev-slice-01.
 Baseline: Mathlib v4.36.0, commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
@@ -51,10 +64,7 @@ exists in Lean. The bridge is stated only. Embeddings, trace, Poincare,
 weighted spaces, and bounded domains are all still open.
 -/
 
-import Mathlib.Analysis.Distribution.Distribution
-import Mathlib.Analysis.Distribution.Sobolev
-import Mathlib.Analysis.Normed.Lp.PiLp
-import Mathlib.MeasureTheory.Function.L2Space
+@[expose] public section
 
 open MeasureTheory Distribution
 open scoped LineDeriv
@@ -233,6 +243,7 @@ theorem sobolev_norm_smul {n : ℕ} (c : ℝ) (x : sobolevSpace n) :
   rw [norm_smul, Real.norm_eq_abs]
 
 set_option maxHeartbeats 400000 in
+-- The sobolevComplex definition below needs more than the default heartbeat limit to elaborate.
 /-- The complexified L2 function of a W^{1,2} element, as a complex L2
 element. Used to form the tempered distribution in the bridge statement. -/
 noncomputable def sobolevComplex (n : ℕ) (x : sobolevSpace n) :
@@ -353,7 +364,7 @@ theorem weakFunctional_apply {n : ℕ} (i : Fin n)
     filter_upwards [hdφ] with a ha
     rw [ha, hderiv a]
     exact mul_comm _ _
-  show inner ℝ (x.ofLp i.succ) (testFunLp φ) +
+  change inner ℝ (x.ofLp i.succ) (testFunLp φ) +
       inner ℝ (x.ofLp 0)
         (testFunLp (TestFunction.lineDerivCLM ℝ (EuclideanSpace.single i 1) φ :
           TestFunction (E := EuclideanSpace ℝ (Fin n)) ⊤ ℝ ⊤)) = _
@@ -375,7 +386,7 @@ theorem sobolevSpace_isClosed {n : ℕ} :
     simp only [Set.mem_iInter, SetLike.mem_coe, LinearMap.mem_ker]
     constructor
     · intro hx i φ
-      show weakFunctional i φ x = 0
+      change weakFunctional i φ x = 0
       have hx' : ∀ j : Fin n, HasWeakDeriv
           ((x.ofLp 0 : Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))) :
             EuclideanSpace ℝ (Fin n) → ℝ)

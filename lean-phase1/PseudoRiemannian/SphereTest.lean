@@ -1,7 +1,15 @@
 /-
 Copyright (c) 2026 Richardson Dackam. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
 
+module
+
+public import PseudoRiemannian.LeviCivita
+public import Mathlib.Analysis.Calculus.FDeriv.Linear
+
+/-!
 # Ricci and scalar curvature of the unit 2-sphere at one point
 
 What is proved here: for the linearised stereographic Christoffel symbols of
@@ -30,8 +38,7 @@ above.
 Lean 4.36.0, Mathlib v4.36.0.
 -/
 
-import PseudoRiemannian.LeviCivita
-import Mathlib.Analysis.Calculus.FDeriv.Linear
+@[expose] public section
 
 open Module Finset
 open scoped BigOperators
@@ -66,7 +73,7 @@ theorem sphereChristoffel_fderiv (i k j m : Fin 2) (x : Fin 2 → ℝ) :
     simp only [sphereChristoffel, hLdef]
     split_ifs <;>
       simp only [smul_apply, add_apply, sub_apply, ContinuousLinearMap.proj_apply,
-        smul_eq_mul, ContinuousLinearMap.zero_apply, add_zero, sub_zero]
+        smul_eq_mul, zero_apply, add_zero, sub_zero]
   have hfd : fderiv ℝ (fun y => sphereChristoffel y i k j) x = (-2 : ℝ) • L := by
     rw [hfun]
     exact (ContinuousLinearMap.hasFDerivAt ((-2 : ℝ) • L)).fderiv
@@ -74,7 +81,7 @@ theorem sphereChristoffel_fderiv (i k j m : Fin 2) (x : Fin 2 → ℝ) :
   simp only [hLdef]
   split_ifs <;>
     simp only [smul_apply, add_apply, sub_apply, ContinuousLinearMap.proj_apply,
-      Pi.single_apply, smul_eq_mul, ContinuousLinearMap.zero_apply, add_zero, sub_zero] <;>
+      Pi.single_apply, smul_eq_mul, zero_apply, add_zero, sub_zero] <;>
     split_ifs <;>
     simp_all
 
@@ -91,7 +98,8 @@ theorem sphere_riemann_at_zero (i j k l : Fin 2) :
         (if i = l then (if j = k then (1 : ℝ) else 0) else 0)) := by
   unfold riemannComponents
   simp only [sphereChristoffel_fderiv]
-  simp [sphereChristoffel_at_zero]
+  simp only [sphereChristoffel_at_zero, neg_mul, sub_neg_eq_add,
+    sum_sub_distrib, Fin.sum_univ_two]
   fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> simp <;> norm_num
 
 /-- Ricci components of the unit 2-sphere at the origin: `Ric_jl = 4 * δ_jl`. -/

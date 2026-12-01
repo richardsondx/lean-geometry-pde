@@ -1,7 +1,22 @@
 /-
 Copyright (c) 2026 Richardson Dackam. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
 
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Basis.Fin
+public import Mathlib.LinearAlgebra.StdBasis
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Tactic.FinCases
+
+/-!
 # Pseudo-Riemannian metric interface
 
 What is proved here: a signature-parameterised metric interface on a finite-dimensional
@@ -29,15 +44,7 @@ modules cannot be the source of a typeclass diamond; that does not stop a downst
 registering two competing instances on the same fibers.
 -/
 
-import Mathlib.Basic.Real.Basic
-import Mathlib.LinearAlgebra.Basis.Fin
-import Mathlib.LinearAlgebra.StdBasis
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.Logic.Equiv.Fin.Rotate
-import Mathlib.Tactic.FinCases
+@[expose] public section
 
 open Module Finset
 
@@ -134,7 +141,7 @@ noncomputable def minkowskiMetric : PseudoRiemannianMetric (Fin 4 → ℝ) 3 1 w
   symm := minkowskiForm_symm
   nondeg := minkowskiForm_nondeg
   finrank_eq := by
-    simp [Module.finrank_pi]
+    simp
   signature := by
     -- The locked diagonal is `(-1, 1, 1, 1)`, coordinate 0 timelike, but the
     -- structure's signature witness lists plus-ones first, then minus-ones.

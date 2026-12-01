@@ -1,7 +1,16 @@
 /-
 Copyright (c) 2026 Richardson Dackam. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
 
+module
+
+public import PseudoRiemannian.Metric
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Const
+
+/-!
 # Levi-Civita connection for a constant metric on R^n
 
 What is proved here: for a constant metric field on `R^n`, the flat Christoffel
@@ -33,9 +42,7 @@ Torsion-free is symmetry of `Γ` in its two lower indices. Metric-compatible is 
 coordinate identity `∂_k g_ij = Σ_l (Γ^l_{ki} g_{lj} + Γ^l_{kj} g_{il})`.
 -/
 
-import PseudoRiemannian.Metric
-import Mathlib.Analysis.Calculus.FDeriv.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Const
+@[expose] public section
 
 open Module Finset
 open scoped BigOperators
@@ -73,8 +80,7 @@ every `Γ` term is zero. -/
 theorem flatChristoffel_metricCompatible {n p q : ℕ}
     (g : PseudoRiemannianMetric (Fin n → ℝ) p q) :
     ∀ x, IsMetricCompatible n g.constantComponents (flatChristoffel n x) := by
-  intro x
-  intro y i j k
+  intro x y i j k
   have h1 : (fun z : Fin n → ℝ => g.constantComponents z i j)
       = Function.const (Fin n → ℝ) (g.form (Pi.single i 1) (Pi.single j 1)) := rfl
   rw [h1, fderiv_const]

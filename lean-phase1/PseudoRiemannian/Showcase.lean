@@ -1,7 +1,16 @@
 /-
 Copyright (c) 2026 Richardson Dackam. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
 
+module
+
+public import PseudoRiemannian.Metric
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+/-!
 # Small showcase proof: 2D Minkowski form, signature (1, 1), determinant -1
 
 What is proved here, on `Fin 2 → ℝ`: the bilinear form
@@ -20,9 +29,7 @@ Novelty tier: Tier 2, incremental API.
 Lean 4.36.0, Mathlib v4.36.0.
 -/
 
-import PseudoRiemannian.Metric
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+@[expose] public section
 
 open Module Finset
 open scoped BigOperators
@@ -83,7 +90,7 @@ noncomputable def minkowski2Metric : PseudoRiemannianMetric (Fin 2 → ℝ) 1 1 
   symm := minkowski2Form_symm
   nondeg := minkowski2Form_nondeg
   finrank_eq := by
-    simp [Module.finrank_pi]
+    simp
   signature := by
     -- The locked diagonal is `(-1, 1)`, coordinate 0 timelike, but the
     -- structure's signature witness lists plus-ones first, then minus-ones.
@@ -108,7 +115,7 @@ noncomputable def minkowski2Matrix : Matrix (Fin 2) (Fin 2) ℝ :=
 theorem minkowski2Matrix_apply (i j : Fin 2) :
     minkowski2Matrix i j = minkowski2Form (Pi.single i 1) (Pi.single j 1) := by
   fin_cases i <;> fin_cases j <;>
-    simp [minkowski2Matrix, minkowski2Form_apply, Pi.single_apply]
+    simp [minkowski2Matrix, minkowski2Form_apply]
 
 /-- The determinant of the 2D Minkowski matrix is `-1`. -/
 theorem minkowski2Matrix_det : minkowski2Matrix.det = -1 := by

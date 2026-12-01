@@ -1,7 +1,20 @@
 /-
 Copyright (c) 2026 Richardson Dackam. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
 
+module
+
+public import PseudoRiemannian.LeviCivita
+public import PseudoRiemannian.MinkowskiTest
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.FDeriv.Linear
+
+/-!
 # Einstein tensor and vacuum Einstein equations
 
 What is proved here, using the project's own coordinate-component definitions
@@ -34,12 +47,7 @@ Lean 4.36.0, Mathlib v4.36.0. Signature lock: (p, q) = (3, 1), (-, +, +, +).
 Coordinate order for Schwarzschild: (t, r, theta, phi) = indices 0, 1, 2, 3.
 -/
 
-import PseudoRiemannian.LeviCivita
-import PseudoRiemannian.MinkowskiTest
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.FDeriv.Linear
+@[expose] public section
 
 open Module Finset
 open scoped BigOperators
@@ -80,7 +88,7 @@ theorem ricci_zero_implies_einstein_zero {n : ℕ}
   have h' : ∀ (x : Fin n → ℝ) (j l : Fin n),
       ricciComponents n Γ x j l = 0 := h
   have hsc : scalarCurvature n Γ ginv x = 0 := by
-    show ∑ j, ∑ l, ginv j l * ricciComponents n Γ x j l = 0
+    change ∑ j, ∑ l, ginv j l * ricciComponents n Γ x j l = 0
     simp only [h', mul_zero, Finset.sum_const_zero]
   simp only [einsteinComponents, h' x j l, hsc, mul_zero, zero_mul, sub_zero]
 
@@ -268,7 +276,7 @@ theorem hasDerivAt_sincos (r : ℝ) :
       (Real.cos r ^ 2 - Real.sin r ^ 2) r := by
   have h := (Real.hasDerivAt_sin r).fun_mul (Real.hasDerivAt_cos r)
   exact h.congr_deriv (by
-    show Real.cos r * Real.cos r + Real.sin r * (-Real.sin r)
+    change Real.cos r * Real.cos r + Real.sin r * (-Real.sin r)
       = Real.cos r ^ 2 - Real.sin r ^ 2
     ring)
 
@@ -297,7 +305,7 @@ theorem hasDerivAt_one_div (r : ℝ) (hr0 : r ≠ 0) :
     HasDerivAt (fun t => 1 / t) (-1 / r ^ 2) r := by
   have h := (hasDerivAt_const r (1 : ℝ)).fun_div (hasDerivAt_id' r) hr0
   exact h.congr_deriv (by
-    show (0 * r - 1 * 1) / r ^ 2 = -1 / r ^ 2
+    change (0 * r - 1 * 1) / r ^ 2 = -1 / r ^ 2
     ring)
 
 /-- Derivative of `g_tt = (2M - t) / t`: `-2M / r^2`. -/
@@ -305,7 +313,7 @@ theorem hasDerivAt_sch_gtt (M r : ℝ) (hr0 : r ≠ 0) :
     HasDerivAt (fun t => (2 * M - t) / t) (-2 * M / r ^ 2) r := by
   have h := (hasDerivAt_2M_sub M r).fun_div (hasDerivAt_id' r) hr0
   exact h.congr_deriv (by
-    show (-1 * r - (2 * M - r) * 1) / r ^ 2 = -2 * M / r ^ 2
+    change (-1 * r - (2 * M - r) * 1) / r ^ 2 = -2 * M / r ^ 2
     ring)
 
 /-- Derivative of `g_rr = t / (t - 2M)`: `-2M / (r - 2M)^2`. -/
@@ -316,7 +324,7 @@ theorem hasDerivAt_sch_grr (M r : ℝ) (h2M : r - 2 * M ≠ 0) :
       (by norm_num)
   have h := (hasDerivAt_id' r).fun_div hden h2M
   exact h.congr_deriv (by
-    show (1 * (r - 2 * M) - r * 1) / (r - 2 * M) ^ 2
+    change (1 * (r - 2 * M) - r * 1) / (r - 2 * M) ^ 2
       = -2 * M / (r - 2 * M) ^ 2
     ring)
 
@@ -334,7 +342,7 @@ theorem hasDerivAt_schA (M r : ℝ) (hr0 : r ≠ 0) (h2M : r - 2 * M ≠ 0) :
   have hprod : r * (r - 2 * M) ≠ 0 := mul_ne_zero hr0 h2M
   have h := (hasDerivAt_const r M).fun_div hden hprod
   exact h.congr_deriv (by
-    show (0 * (r * (r - 2 * M)) - M * (1 * (r - 2 * M) + r * 1))
+    change (0 * (r * (r - 2 * M)) - M * (1 * (r - 2 * M) + r * 1))
         / (r * (r - 2 * M)) ^ 2
       = -2 * M * (r - M) / (r ^ 2 * (r - 2 * M) ^ 2)
     field_simp [hr0, h2M, hprod]
@@ -360,7 +368,7 @@ theorem hasDerivAt_schB (M r : ℝ) (hr0 : r ≠ 0) :
       ((hasDerivAt_id' r).fun_sub (hasDerivAt_const r (2 * M))).congr_deriv
         (by norm_num)
     exact ((hasDerivAt_const r M).fun_mul hsub).congr_deriv (by
-      show 0 * (r - 2 * M) + M * 1 = M
+      change 0 * (r - 2 * M) + M * 1 = M
       ring)
   have hden : HasDerivAt (fun t => t ^ 3) (3 * r ^ 2) r := by
     have h := (hasDerivAt_id' r).fun_pow 3
@@ -645,7 +653,7 @@ theorem schwarzschild_einstein_eq_zero (M : ℝ) (hM : 0 < M) (y : Fin 4 → ℝ
     einsteinComponents 4 (schKoszulGamma M) (schMetric M) (schInvMetric M y)
       y j l = 0 := by
   have hsc : scalarCurvature 4 (schKoszulGamma M) (schInvMetric M y) y = 0 := by
-    show ∑ j, ∑ l, schInvMetric M y j l
+    change ∑ j, ∑ l, schInvMetric M y j l
       * ricciComponents 4 (schKoszulGamma M) y j l = 0
     simp only [schwarzschild_ricci_eq_zero M hM y hr hs, mul_zero,
       Finset.sum_const_zero]
