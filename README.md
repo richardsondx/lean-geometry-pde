@@ -129,21 +129,20 @@ The tool itself is the pipeline. `Metric.lean` states what a metric is. `LeviCiv
 
 This is one chart of one surface, coordinate components only. It proves nothing about general manifolds, the Einstein equations, or Kerr.
 
-### The signature, locked
+### How the signature is counted
 
-Spacetime in 4 dimensions has one time direction and three space directions:
+The metric carries no signature. The signature is computed from the metric itself: p counts the plus directions, q counts the minus directions, written (p, q).
+
+- Lorentzian: (3, 1)
+- Riemannian: (n, 0)
+
+In 4D spacetime, with one time direction and three space directions:
 
 ```
 g(v, v) < 0   timelike
 g(v, v) = 0   null
 g(v, v) > 0   spacelike
 ```
-
-The lock, decided by first principles on 26 Nov 2026:
-
-- (p, q) = (pluses, minuses)
-- Lorentzian (3, 1)
-- Riemannian (n, 0)
 
 ### The 10 modules
 
