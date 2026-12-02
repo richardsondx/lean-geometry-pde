@@ -1,7 +1,16 @@
 /-
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
+
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.Analysis.Normed.Lp.PiLp
+import PseudoRiemannian.SobolevSpace
+
+/-!
 SobolevHilbert.lean — the `p = 2` Hilbert specialization of the carrier.
-Run: stage2-mathlib-geometry-phase3-embeddings-01.
-Baseline: Mathlib v4.36.0, commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
 
 `SobolevHilbert n k Ω W` is the carrier at `p = 2`. The inner product is
 inherited from the ambient `PiLp 2` product, so the norm-squared formula and
@@ -9,10 +18,6 @@ the inner-product sum formula follow from `PiLp.norm_eq_of_L2` and
 `PiLp.inner_apply`, with each component inner product given by
 `L2.inner_def` against its own weighted measure `μ_α`.
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.Analysis.Normed.Lp.PiLp
-import PseudoRiemannian.SobolevSpace
 
 open MeasureTheory
 open TopologicalSpace
@@ -67,6 +72,3 @@ theorem sobolevHilbert_inner_eq_integral (x y : SobolevHilbert n k Ω W) :
 
 end PseudoRiemannian
 
-#print axioms PseudoRiemannian.sobolevHilbert_norm_sq
-#print axioms PseudoRiemannian.sobolevHilbert_inner
-#print axioms PseudoRiemannian.sobolevHilbert_inner_eq_integral

@@ -1,7 +1,7 @@
 # RFC: Pseudo-Riemannian metric in Mathlib
 
 Date: 26 Nov 2026. Status: draft for Phase 0. No Lean code in this file.
-Definitions are stated in prose only. Phase 1 code waits on approval.
+Definitions are stated in prose only. Phase 1 code exists and builds (see docs/CHECKLIST.md).
 
 ## Decision
 
@@ -69,14 +69,14 @@ map/Physicslib4-assessment.md.
 ## Dependencies
 
 - Hard dependency: Mathlib PR 36128 (Levi-Civita minimal, by
-  grunweg) or its successor. Status on 26 Nov 2026: open, not
-  merged (GitHub API: state open, merged false, merged_at null,
-  created 4 Mar 2026). None of its names (`CovariantDerivative`,
-  `IsLeviCivitaConnection`, `LeviCivitaConnection`,
-  `ChristoffelSymbol`) exist in Mathlib v4.23.0. See
-  Audit/inventory.md. Phase 1 cannot start the Levi-Civita work
-  until this API lands, is vendored into the staging repo, or
-  Phase 1 targets a newer Mathlib.
+  grunweg) or its successor. Status on 1 Dec 2026: the API from
+  that PR sits in the pinned Mathlib v4.36.0 tree, at
+  Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean,
+  with `CovariantDerivative.IsLeviCivitaConnection` and
+  `CovariantDerivative.leviCivitaConnection`. The project
+  baseline is v4.36.0, so the dependency is met, and the
+  Levi-Civita work is built on that API. The v4.23.0 tree did
+  not have these names. See Audit/inventory.md.
 - The metric and musical isomorphism work does not depend on
   PR 36128 and can start first.
 

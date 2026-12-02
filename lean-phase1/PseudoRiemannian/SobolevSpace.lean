@@ -1,16 +1,9 @@
 /-
-SobolevSpace.lean — the parameterized Sobolev carrier, v02.
-Run: stage2-mathlib-geometry-phase3-embeddings-01.
-Baseline: Mathlib v4.36.0, commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
-
-`sobolevSpace n k p Ω W` is the submodule of the `PiLp p` product over
-`MultiIndex n k` of `Lp ℝ p (W.measure α)` cut out by the edge identities
-`HasWeakDerivOn Ω (x α) (x (α.step i h)) (single i 1)`. Its norm is the
-inherited `PiLp` norm; it is closed as an intersection of kernels of the
-weak-defect functionals (which need `[LocalControl W p]`), hence complete.
-No inner product lives here: that is the `p = 2` specialization in
-SobolevHilbert.lean.
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
 -/
+
 import Mathlib.Analysis.Normed.Lp.PiLp
 import Mathlib.MeasureTheory.Function.LpSpace.Complete
 import Mathlib.MeasureTheory.Function.LpSpace.Basic
@@ -20,6 +13,18 @@ import Mathlib.Topology.UniformSpace.UniformEmbedding
 import PseudoRiemannian.MultiIndex
 import PseudoRiemannian.SobolevWeight
 import PseudoRiemannian.WeakDeriv
+
+/-!
+SobolevSpace.lean — the parameterized Sobolev carrier.
+
+`sobolevSpace n k p Ω W` is the submodule of the `PiLp p` product over
+`MultiIndex n k` of `Lp ℝ p (W.measure α)` cut out by the edge identities
+`HasWeakDerivOn Ω (x α) (x (α.step i h)) (single i 1)`. Its norm is the
+inherited `PiLp` norm; it is closed as an intersection of kernels of the
+weak-defect functionals (which need `[IsLocalControl W p]`), hence complete.
+No inner product lives here: that is the `p = 2` specialization in
+SobolevHilbert.lean.
+-/
 
 open MeasureTheory Distribution
 open TopologicalSpace
@@ -129,7 +134,7 @@ theorem sobolev_norm_smul (c : ℝ) (x : SobolevSpace n k p Ω W) :
 
 /-- The carrier is closed: it is the intersection of the kernels of the
 weak-defect functionals, and each kernel is closed. -/
-theorem sobolevSpace_isClosed [LocalControl W p] :
+theorem sobolevSpace_isClosed [IsLocalControl W p] :
     IsClosed (↑(sobolevSpace n k p Ω W) :
       Set (SobolevAmbient n k p Ω W)) := by
   have hset : ((sobolevSpace n k p Ω W : Submodule ℝ (SobolevAmbient n k p Ω W)) :
@@ -218,23 +223,14 @@ theorem sobolevSpace_isClosed [LocalControl W p] :
 
 /-- The carrier is complete, because it is a closed subspace of a complete
 space. -/
-noncomputable instance sobolevCompleteSpace [LocalControl W p] :
+noncomputable instance sobolevCompleteSpace [IsLocalControl W p] :
     CompleteSpace (SobolevSpace n k p Ω W) :=
   @IsClosed.completeSpace_coe _ _ _ _ sobolevSpace_isClosed
 
 /-- The carrier is complete. -/
-theorem sobolevSpace_complete [LocalControl W p] :
+theorem sobolevSpace_complete [IsLocalControl W p] :
     CompleteSpace (SobolevSpace n k p Ω W) :=
   inferInstance
 
 end PseudoRiemannian
 
-#print axioms PseudoRiemannian.sobolev_norm_eq
-#print axioms PseudoRiemannian.sobolev_norm_eq_top
-#print axioms PseudoRiemannian.sobolev_norm_eq_of_L2
-#print axioms PseudoRiemannian.sobolev_norm_nonneg
-#print axioms PseudoRiemannian.sobolev_norm_eq_zero
-#print axioms PseudoRiemannian.sobolev_norm_add_le
-#print axioms PseudoRiemannian.sobolev_norm_smul
-#print axioms PseudoRiemannian.sobolevSpace_isClosed
-#print axioms PseudoRiemannian.sobolevSpace_complete

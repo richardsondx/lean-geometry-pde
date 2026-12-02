@@ -78,10 +78,16 @@ Summary only. The full design is in docs/RFC_Sobolev.md.
 - `LorentzianMetric` for the signature (3, 1) case.
 - Riemannian is the signature (n, 0) case of the same structure.
 - `flatEquiv` and `sharp` for the musical isomorphisms.
+  Proposed names only: the code does not build them yet.
 - `leviCivita` for the Levi-Civita connection of a metric.
-- `riemannCurvature`, `ricciTensor`, `scalarCurvature`,
-  `einsteinTensor` for the curvature API, pending Mathlib
-  reviewer input on exact names.
+  Proposed name: the code proves the flat case as
+  `minkowski_leviCivita` and otherwise builds on Mathlib's
+  `leviCivitaConnection` API.
+- `riemannComponents`, `ricciComponents`, `scalarCurvature`
+  for the curvature API, the names the code uses today.
+  `riemannCurvature`, `ricciTensor`, and `einsteinTensor`
+  were earlier proposals and are not names in the code,
+  pending Mathlib reviewer input on exact names.
 
 ## Open questions
 

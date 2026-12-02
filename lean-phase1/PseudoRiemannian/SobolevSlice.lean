@@ -1,47 +1,7 @@
 /-
-Sobolev thin specialization: W^{1,2} on R^n as the k = 1, p = 2, whole-space,
-unit-weight case of the general carrier, with the H^1 bridge statement.
-Run: stage2-mathlib-geometry-phase3-bridge-01, unit U1.
-Baseline: Mathlib v4.36.0, commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
-
-This file is the thin specialization. The 15 carrier theorems live in
-WeakDeriv.lean and SobolevSpace.lean: the weak derivative API
-(`HasWeakDerivOn.unique`, `HasWeakDerivOn.congr_ae`,
-`HasWeakDerivOn.iff_integral`, `HasWeakDerivOn.zero`, `HasWeakDerivOn.add`,
-`HasWeakDerivOn.smul`), the defect functional (`weakDefect`,
-`weakDefect_apply`), the carrier norm formulas, closedness, and completeness.
-What stays here: the `HasWeakDeriv` abbrev, its six one-line wrappers, the
-test-function embedding, the pairing functional, the complexified function,
-and the bridge statement `sobolevBridge`, stated as a Prop, not proved, with
-the exact norm comparison and the remaining steps listed in its doc comment.
-The bridge norm comparison uses the carrier's own component norms; at unit
-weight the component measures are propositionally the domain measure, so
-these are the same numbers as the L2 norms in the original statement.
-
-Restore note (bridge-restore-thin-2026-12-01): this file restores the
-thin W^{1,2} API from the live slice: `memLp_locallyIntegrableOn`, the
-one-argument `sobolevSpace`, the five `sobolev_norm` lemmas,
-`sobolevSpace_isClosed`, the instances `sobolevInnerProductSpace` and
-`sobolevCompleteSpace`, and `sobolevSpace_complete`. The live forms of
-`sobolevComplex`, `testFunLp`, `weakFunctional`, and
-`weakFunctional_apply` stay superseded by the carrier forms above:
-they take `Hk` and `SobolevAmbient` arguments, and the bridge proof
-uses those forms. The PiLp copies of the pairing functional live under
-the names `testFunLpPiLp`, `weakFunctionalPiLp`, and
-`weakFunctionalPiLp_apply`, and they serve the closedness proof only.
-Header form: this file keeps plain imports and holds no `module`
-line. A module file cannot import the non-module carrier files in
-any import form, and the bridge proof needs the carriers. The live
-slice holds module form only because it imports Mathlib alone.
-The file opens three carrier names from the PseudoRiemannian
-namespace. The live carriers declare that namespace around them.
-A full open would clash with the root HasWeakDeriv abbrev and
-with the thin names, so the open names only the three.
-Three root wrappers rebuild the Mac carrier call shapes for
-testFunLpOn, weakDefect, and weakDefect_apply. The live carriers
-take the weight and the exponent as implicit arguments there.
-Two term spellings adapt to the live implicit forms:
-SobolevWeight.one and MultiIndex.zero take named arguments.
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
 -/
 
 import Mathlib.Analysis.Distribution.Distribution
@@ -57,35 +17,75 @@ import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import PseudoRiemannian.SobolevUnweighted
 import PseudoRiemannian.SobolevHilbert
 
+/-!
+Sobolev thin specialization: W^{1,2} on R^n as the k = 1, p = 2, whole-space,
+unit-weight case of the general carrier, with the H^1 bridge statement.
+
+This file is the thin specialization. The 15 carrier theorems live in
+WeakDeriv.lean and SobolevSpace.lean: the weak derivative API
+(`HasWeakDerivOn.unique`, `HasWeakDerivOn.congr_ae`,
+`HasWeakDerivOn.iff_integral`, `HasWeakDerivOn.zero`, `HasWeakDerivOn.add`,
+`HasWeakDerivOn.smul`), the defect functional (`weakDefect`,
+`weakDefect_apply`), the carrier norm formulas, closedness, and completeness.
+What stays here: the `HasWeakDeriv` abbrev, its six one-line wrappers, the
+test-function embedding, the pairing functional, the complexified function,
+and the bridge statement `SobolevBridge`, proved below as
+`sobolevBridge_proved`.
+The bridge norm comparison uses the carrier's own component norms; at unit
+weight the component measures are propositionally the domain measure, so
+these are the same numbers as the L2 norms in the original statement.
+
+This file also carries the thin W^{1,2} API in root-namespace form:
+`memLp_locallyIntegrableOn`, the one-argument `sobolevSpace`, the five
+`sobolev_norm` lemmas, `sobolevSpace_isClosed`, the instances
+`sobolevInnerProductSpace` and `sobolevCompleteSpace`, and
+`sobolevSpace_complete`. The names `sobolevComplex`, `testFunLp`,
+`weakFunctional`, and `weakFunctional_apply` are the carrier forms:
+they take `Hk` and `SobolevAmbient` arguments, and the bridge proof
+uses those forms. The PiLp copies of the pairing functional live under
+the names `testFunLpPiLp`, `weakFunctionalPiLp`, and
+`weakFunctionalPiLp_apply`, and they serve the closedness proof only.
+
+This file keeps plain imports and holds no `module` line: a module
+file cannot import the non-module carrier files, and the bridge proof
+needs the carriers. The file opens three carrier names from the
+`PseudoRiemannian` namespace (`HasWeakDerivOn`, `Hk`,
+`SobolevAmbient`); a full open would clash with the root
+`HasWeakDeriv` abbrev and with the thin names. Three root wrappers
+give `testFunLpOn`, `weakDefect`, and `weakDefect_apply` with the
+weight and the exponent as explicit arguments; the carrier forms take
+both as implicit.
+-/
+
 open MeasureTheory Distribution TopologicalSpace
 open scoped LineDeriv FourierTransform
 open PseudoRiemannian (HasWeakDerivOn Hk SobolevAmbient)
 open scoped NNReal ENNReal
 
-/-- Restore wrapper: the Mac carrier took the weight and the exponent
-as explicit arguments. The live carrier takes both as implicit. -/
+/-- Thin wrapper: the weight and the exponent are explicit arguments
+here; the carrier form takes both as implicit. -/
 noncomputable def testFunLpOn {n : ℕ} (W : SobolevWeight n 1 ⊤) (p : ℝ≥0∞)
-    [Fact (1 ≤ p)] [LocalControl W p] (α : MultiIndex n 1)
+    [Fact (1 ≤ p)] [IsLocalControl W p] (α : MultiIndex n 1)
     (φ : TestFunction (E := EuclideanSpace ℝ (Fin n)) ⊤ ℝ ⊤)
     (h : MemLp (φ : EuclideanSpace ℝ (Fin n) → ℝ) p (W.measure α)) :
     Lp ℝ p (W.measure α) :=
   PseudoRiemannian.testFunLpOn (W := W) (p := p) α φ
 
-/-- Restore wrapper: the Mac carrier took the weight and the exponent
-as explicit arguments. The live carrier takes both as implicit. -/
+/-- Thin wrapper: the weight and the exponent are explicit arguments
+here; the carrier form takes both as implicit. -/
 noncomputable def weakDefect {n : ℕ} (W : SobolevWeight n 1 ⊤) (p : ℝ≥0∞)
-    [Fact (1 ≤ p)] [LocalControl W p] (α : MultiIndex n 1) (i : Fin n)
+    [Fact (1 ≤ p)] [IsLocalControl W p] (α : MultiIndex n 1) (i : Fin n)
     (hi : α.order < 1)
     (φ : TestFunction (E := EuclideanSpace ℝ (Fin n)) ⊤ ℝ ⊤) :
     SobolevAmbient n 1 p ⊤ W →L[ℝ] ℝ :=
   PseudoRiemannian.weakDefect (W := W) (p := p) α i hi φ
 
-/-- Restore wrapper: the Mac carrier took the weight and the exponent
-as explicit arguments. The live carrier takes both as implicit. The
-live equation writes the line derivative through lineDerivCLM, and the
-proof rewrites that form into the lineDeriv form. -/
+/-- Thin wrapper: the weight and the exponent are explicit arguments
+here; the carrier form takes both as implicit. The carrier equation
+writes the line derivative through lineDerivCLM, and the proof
+rewrites that form into the lineDeriv form. -/
 theorem weakDefect_apply {n : ℕ} (W : SobolevWeight n 1 ⊤) (p : ℝ≥0∞)
-    [Fact (1 ≤ p)] [LocalControl W p] (α : MultiIndex n 1) (i : Fin n)
+    [Fact (1 ≤ p)] [IsLocalControl W p] (α : MultiIndex n 1) (i : Fin n)
     (hi : α.order < 1)
     (φ : TestFunction (E := EuclideanSpace ℝ (Fin n)) ⊤ ℝ ⊤)
     (x : SobolevAmbient n 1 p ⊤ W) :
@@ -284,7 +284,7 @@ Remaining steps, in order:
 5. Reverse from a witness: recover `u` and `D` by the multipliers 1/b_1 and
    q_i/b_1, proving boundedness from the checked symbols.
 6. Apply Plancherel with those same symbols to conclude the norm formula. -/
-def sobolevBridge (n : ℕ) : Prop :=
+def SobolevBridge (n : ℕ) : Prop :=
   ∀ x : Hk n 1 ⊤,
     ∃ h : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n))),
       TemperedDistribution.besselPotential (EuclideanSpace ℝ (Fin n)) ℂ 1
@@ -336,10 +336,10 @@ theorem weakFunctional_apply {n : ℕ} (i : Fin n)
   exact weakDefect_apply _ _ _ _ _ _ _
 
 
-/- Restore note: the three declarations below rebuild the live PiLp
-pairing functional under PiLp names. The bridge `weakFunctional` and
-`testFunLp` act on the carrier ambient space, so the closedness proof
-for the thin `sobolevSpace` needs its own PiLp copies. -/
+/- The three declarations below are the PiLp form of the pairing
+functional. The bridge `weakFunctional` and `testFunLp` act on the
+carrier ambient space, so the closedness proof for the thin
+`sobolevSpace` needs its own PiLp copies. -/
 /-- A smooth compactly supported test function, viewed as an L2 element. -/
 noncomputable def testFunLpPiLp {n : ℕ} (φ : TestFunction (E := EuclideanSpace ℝ (Fin n)) ⊤ ℝ ⊤) :
     Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin n))) :=
@@ -907,6 +907,7 @@ theorem integral_smulLeftCLM_tempered {n : ℕ} (q : EuclideanSpace ℝ (Fin n) 
   filter_upwards with ξ
   simp [smul_eq_mul, mul_assoc]
 
+-- The bridge proof below needs the extra heartbeats to elaborate.
 set_option maxHeartbeats 8000000
 /-- Step 4 in its pointwise form: the derivative symbol times the Fourier
 transform of the function equals the Fourier transform of the derivative,
@@ -1234,8 +1235,7 @@ theorem bessel_norm_sq_gen {n : ℕ}
     _ = ‖F‖ ^ 2 + ((2 * Real.pi) ^ 2)⁻¹ * ∑ i : Fin n, ‖D i‖ ^ 2 := by
         rw [e0, esum]
 
-/-- The squared norm of the Bessel witness, in Fourier coordinates. Split
-out of `sobolevBridge_proved` so it gets its own heartbeat budget. -/
+/-- The squared norm of the Bessel witness, in Fourier coordinates. -/
 theorem bessel_norm_sq (n : ℕ) (x : Hk n 1 ⊤) :
     ‖(bessel_memLp n x).toLp‖ ^ 2 =
       ‖(𝓕 (sobolevComplex n x))‖ ^ 2 +
@@ -1250,8 +1250,7 @@ theorem bessel_norm_sq (n : ℕ) (x : Hk n 1 ⊤) :
     exact hptξ
   exact bessel_norm_sq_gen _ _ _ hptB
 
-/-- The squared norm of the Bessel witness, in W^{1,2} coordinates. Split
-out of `sobolevBridge_proved` so it gets its own heartbeat budget. -/
+/-- The squared norm of the Bessel witness, in W^{1,2} coordinates. -/
 theorem bessel_norm_sq' (n : ℕ) (x : Hk n 1 ⊤) :
     ‖(bessel_memLp n x).toLp‖ ^ 2 =
       ‖((x : SobolevAmbient n 1 2 ⊤ ((SobolevWeight.one (n := n) (k := 1) (Ω := ⊤)))) ((MultiIndex.zero (n := n) (k := 1))))‖ ^ 2 +
@@ -1283,7 +1282,7 @@ theorem bessel_norm_sq' (n : ℕ) (x : Hk n 1 ⊤) :
   rw [eU, eD]
 
 /-- The bridge, proved: the forward direction of H^1 = W^{1,2}. -/
-theorem sobolevBridge_proved (n : ℕ) : sobolevBridge n := by
+theorem sobolevBridge_proved (n : ℕ) : SobolevBridge n := by
   intro x
   refine ⟨𝓕⁻ ((bessel_memLp n x).toLp), ?_, ?_, ?_⟩
   · have hB := bessel_smul_eq n x
@@ -1302,50 +1301,3 @@ theorem sobolevBridge_proved (n : ℕ) : sobolevBridge n := by
       Real.sqrt_sq (norm_nonneg ((bessel_memLp n x).toLp))
     rw [← hsqrt, bessel_norm_sq' n x]
 
-#print axioms HasWeakDeriv.unique
-#print axioms HasWeakDeriv.congr_ae
-#print axioms HasWeakDeriv.iff_integral
-#print axioms HasWeakDeriv.zero
-#print axioms HasWeakDeriv.add
-#print axioms HasWeakDeriv.smul
-#print axioms weakFunctional_apply
-#print axioms lineDeriv_ofReal
-#print axioms schwartz_weakDeriv_integral
-#print axioms memLp_step_component
-#print axioms schwartz_lineDeriv_ofReal
-#print axioms schwartz_complex_decomp
-#print axioms tempered_ofReal_apply
-#print axioms temperedWeakDeriv_of
-#print axioms temperedWeakDeriv
-#print axioms lp_norm_sq_eq_integral
-#print axioms memLp_zero_toLp_norm
-#print axioms memLp_step_toLp_norm
-#print axioms ofReal_lp_norm
-#print axioms fourierDeriv_tempered
-#print axioms integral_smulLeftCLM_tempered
-#print axioms fourierDeriv_ae
-#print axioms bessel_pointwise
-#print axioms fourierDeriv_ae_all
-#print axioms bessel_pointwise_at
-#print axioms bessel_memLp
-#print axioms bessel_smul_eq
-#print axioms sobolevBridge_proved
-#print axioms norm_deriv_pointwise
-#print axioms sum_deriv_pointwise
-#print axioms bessel_symbol_norm_sq
-#print axioms one_add_norm_sq_mul
-#print axioms add_sum_trade
-#print axioms bessel_integral_split_gen
-#print axioms bessel_norm_sq
-#print axioms bessel_norm_sq_gen
-#print axioms bessel_norm_sq'
-#print axioms memLp_locallyIntegrableOn
-#print axioms sobolev_norm_eq
-#print axioms sobolev_norm_nonneg
-#print axioms sobolev_norm_eq_zero
-#print axioms sobolev_norm_add_le
-#print axioms sobolev_norm_smul
-#print axioms sobolevSpace_isClosed
-#print axioms sobolevSpace_complete
-#print axioms sobolevInnerProductSpace
-#print axioms sobolevCompleteSpace

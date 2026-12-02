@@ -24,9 +24,6 @@ What is NOT proved here: anything in dimension 4, any curvature, any
 general-manifold statement, Sobolev theory, Einstein equations, or Kerr
 stability. This is a showcase of the interface, not a research result.
 
-Novelty tier: Tier 2, incremental API.
-
-Lean 4.36.0, Mathlib v4.36.0.
 -/
 
 @[expose] public section
@@ -84,28 +81,38 @@ theorem minkowski2Form_nondeg (v : Fin 2 → ℝ) :
   funext i
   fin_cases i <;> assumption
 
-/-- The 2D Minkowski metric, signature `(1, 1)`. -/
-noncomputable def minkowski2Metric : PseudoRiemannianMetric (Fin 2 → ℝ) 1 1 where
+/-- The 2D Minkowski metric. Its signature is the theorem
+`minkowski2Metric_hasSignature` below. -/
+noncomputable def minkowski2Metric : PseudoRiemannianMetric (Fin 2 → ℝ) where
   form := minkowski2Form
   symm := minkowski2Form_symm
   nondeg := minkowski2Form_nondeg
-  finrank_eq := by
-    simp
-  signature := by
-    -- The locked diagonal is `(-1, 1)`, coordinate 0 timelike, but the
-    -- structure's signature witness lists plus-ones first, then minus-ones.
-    -- The witness basis therefore lists the spacelike direction first,
-    -- then the timelike one: the standard basis reindexed by the
-    -- one-step rotation, so basis vector 0 is `e 1` and vector 1 is `e 0`.
-    refine ⟨(Pi.basisFun ℝ (Fin 2)).reindex (finRotate 2).symm, ?_⟩
-    intro i j
-    fin_cases i <;> fin_cases j <;>
-      simp [minkowski2Form_apply, Pi.basisFun_apply, Basis.reindex_apply]
 
 /-- The 2D Minkowski metric has the expected form on vectors. -/
 theorem minkowski2Metric_apply (v w : Fin 2 → ℝ) :
     minkowski2Metric.form v w = -v 0 * w 0 + v 1 * w 1 :=
   rfl
+
+/-- The 2D Minkowski metric has signature `(1, 1)`: in the standard
+basis the form is diagonal `(-1, 1)`, and Sylvester's law counts one
+positive and one negative entry. -/
+theorem minkowski2Metric_hasSignature : minkowski2Metric.HasSignature 1 1 := by
+  have h := minkowski2Metric.hasSignature_of_diagonal (Pi.basisFun ℝ (Fin 2))
+    (fun i => if i = 0 then (-1 : ℝ) else 1) (by
+      intro i j
+      fin_cases i <;> fin_cases j <;>
+        simp [minkowski2Metric_apply, Pi.basisFun_apply, Pi.single_apply])
+  have hp : {i : Fin 2 | 0 < (if i = 0 then (-1 : ℝ) else 1)}.ncard = 1 := by
+    rw [show {i : Fin 2 | 0 < (if i = 0 then (-1 : ℝ) else 1)} = {1} from by
+      ext i
+      fin_cases i <;> simp]
+    exact Set.ncard_singleton 1
+  have hq : {i : Fin 2 | (if i = 0 then (-1 : ℝ) else 1) < 0}.ncard = 1 := by
+    rw [show {i : Fin 2 | (if i = 0 then (-1 : ℝ) else 1) < 0} = {0} from by
+      ext i
+      fin_cases i <;> simp]
+    exact Set.ncard_singleton 0
+  rwa [hp, hq] at h
 
 /-- The matrix of the 2D Minkowski form in the standard basis. -/
 noncomputable def minkowski2Matrix : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -122,5 +129,3 @@ theorem minkowski2Matrix_det : minkowski2Matrix.det = -1 := by
   rw [minkowski2Matrix, Matrix.det_fin_two_of]
   norm_num
 
-#print axioms minkowski2Metric
-#print axioms minkowski2Matrix_det

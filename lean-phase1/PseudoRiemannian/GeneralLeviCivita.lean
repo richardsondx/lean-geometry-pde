@@ -1,7 +1,13 @@
 /-
 Copyright (c) 2026 Richardson Dackam. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
 
+import PseudoRiemannian.LeviCivita
+import Mathlib.Analysis.Calculus.FDeriv.Basic
+
+/-!
 # Levi-Civita connection for a general differentiable metric field on R^n
 
 What is proved here: for a general differentiable symmetric nondegenerate metric
@@ -24,54 +30,44 @@ anywhere in this file. In particular it does not claim Mathlib's
 `CovariantDerivative.IsLeviCivitaConnection`, which is Riemannian-only and cannot
 supply an indefinite connection.
 
-Signature lock: the metric interface of this project is signature-parameterised
-`(p, q)` (`PseudoRiemannianMetric`), Lorentzian means `(3, 1)`, and the locked
-spacetime signature is `(-, +, +, +)` with coordinate `0` timelike. The results
-here hold for any signature `(p, q)`; the signature enters only through the
-metric interface, not through the Koszul construction, which uses only symmetry,
+Signature: the metric interface of this project (`PseudoRiemannianMetric`)
+derives its signature from the form (`sigPos`, `sigNeg`); Lorentzian means
+`HasSignature 3 1`, and the locked spacetime signature is `(-, +, +, +)` with
+coordinate `0` timelike. The results here hold for any metric; the signature
+never enters the Koszul construction, which uses only symmetry,
 differentiability, and invertibility of the component field.
 
-DEVIATION FROM THE BRIEF (acceptance item 4), READ FIRST: the brief asked for
-`IsMetricCompatible n g (Γ x)` at every `x`. That literal statement is FALSE in
-general, so it is not proved here; this file is a partial delivery for that
-item, and the true pointwise statement is proved instead. The reason is the
-definition of `IsMetricCompatible` in `PseudoRiemannian.LeviCivita`: it takes a
-single symbol family `Γ` (not a field) and quantifies over ALL points `y`,
+Why the compatibility statement is pointwise: `IsMetricCompatible` in
+`PseudoRiemannian.LeviCivita` takes a single symbol family `Γ` (not a field)
+and quantifies over ALL points `y`,
 `∀ y i j k, ∂_k g_{ij}(y) = Σ_l (Γ^l_{ki} g_{lj}(y) + Γ^l_{kj} g_{il}(y))`,
-while the symbols in `Γ x` are frozen at `x`. That identity holds for all `y`
-only when `Γ` is independent of the point (the flat case). Counterexample in
+while the symbols of a field `Γ x` are frozen at `x`. That identity holds for
+all `y` only when `Γ` is independent of the point. Counterexample in
 dimension 1: `g y 0 0 = (y 0)^2 + 1`, `ginv y 0 0 = 1 / ((y 0)^2 + 1)`, which
 satisfy every hypothesis (symmetric, differentiable, two-sided inverse). At
 `x₀` with `x₀ 0 = 1` the Koszul symbol is `Γ^0_{00}(x₀) = 1/2`, but the
 `IsMetricCompatible` identity at `y = 0` reads `0 = 1/2 * 1 + 1/2 * 1 = 1`,
-which is false. The pointwise identity proved here,
-`IsMetricCompatibleAt n g Γ x`, is exactly the `y = x` instance of the
-`IsMetricCompatible` identity — the standard mathematical content of "the
-Koszul symbols are metric-compatible" — and the bridge lemma
-`metricCompatibleAt_of_metricCompatible` shows the literal statement would
-imply it. What would unblock the literal statement: nothing within this
-framework, because it is false; the checklist item needs to be restated in the
-pointwise form proved here.
+which is false. So the global statement for a field is false in general, and
+this file proves the pointwise identity `IsMetricCompatibleAt n g Γ x`, the
+`y = x` instance: the standard mathematical content of "the Koszul symbols
+are metric-compatible". The bridge lemma
+`metricCompatibleAt_of_metricCompatible` shows the global statement would
+imply the pointwise one.
 
 Remark on hypotheses: metric compatibility as stated is a formal identity in the
 partial derivatives `∂_k g_{ij}` (the `fderiv` values). Its proof uses only the
 symmetry of `g` and the two inverse identities; it does not take a derivative of
 a sum or product, so differentiability of the components is not needed for the
 algebra. Differentiability is nevertheless part of the theorem's hypothesis
-package, as specified: it is what makes the `∂_k g_{ij}` genuine partial
-derivatives rather than junk `fderiv` values, and the curvature file downstream
-needs it. Uniqueness of the connection is not proved here.
+package: it is what makes the `∂_k g_{ij}` genuine partial derivatives rather
+than junk `fderiv` values, and the curvature file downstream needs it.
+Uniqueness of the connection is not proved here.
 
-Novelty tier: Tier 2, incremental API. This is new formalisation of standard
-differential geometry (the textbook Koszul construction), not a research result.
-
-Lean 4.36.0, Mathlib v4.36.0.
+The Koszul construction here is standard differential geometry (the textbook
+construction), not a research result.
 
 Convention: `Γ i k j` means `Γ^i_{kj}`, so `∇_{∂_k} ∂_j = Σ_i Γ^i_{kj} ∂_i`.
 -/
-
-import PseudoRiemannian.LeviCivita
-import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 open Module Finset
 open scoped BigOperators
@@ -94,7 +90,7 @@ noncomputable def koszulGamma (n : ℕ)
 `IsMetricCompatible` identity, with the symbols evaluated at the same point `x`
 as the metric and its derivatives. This is the pointwise form of compatibility;
 see the file header for why the frozen-`Γ` form `IsMetricCompatible n g (Γ x)`
-cannot hold for a general non-constant metric. -/
+need not hold for a general non-constant metric. -/
 def IsMetricCompatibleAt (n : ℕ) (g : (Fin n → ℝ) → Fin n → Fin n → ℝ)
     (Γ : (Fin n → ℝ) → ChristoffelSymbols n) (x : Fin n → ℝ) : Prop :=
   ∀ i j k, fderiv ℝ (fun y => g y i j) x (Pi.single k 1) =
@@ -336,8 +332,3 @@ theorem koszul_leviCivita {n : ℕ}
   exact ⟨koszulGamma_torsionFree g ginv hsymm x,
     koszulGamma_metricCompatibleAt g ginv hsymm hinv1 hinv2 x⟩
 
-#print axioms metricInverse_symmetric
-#print axioms metricInverse_left_of_right
-#print axioms koszulGamma_torsionFree
-#print axioms koszulGamma_metricCompatibleAt
-#print axioms koszul_leviCivita

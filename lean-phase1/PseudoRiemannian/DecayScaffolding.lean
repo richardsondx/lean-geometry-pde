@@ -1,9 +1,19 @@
 /-
-Decay scaffolding for Phase 5: wave data, wave energy, the EnergyDecay
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
+
+import PseudoRiemannian.SobolevSlice
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+/-!
+Wave decay: wave data, wave energy, the `EnergyDecay`
 structure, a decay-rate predicate, and the full decay estimate, stated only.
 
 Exact statements proved in this file:
-- `waveEnergy_nonneg`, `waveEnergy_eq_zero`, `waveEnergy_smul`: the wave
+- `waveDatumEnergy_nonneg`, `waveDatumEnergy_eq_zero`, `waveDatumEnergy_smul`: the wave
   energy `(‖ut‖^2 + ‖u‖^2) / 2` of a `WaveDatum` is nonnegative, vanishes
   exactly on zero data, and scales quadratically.
 - `EnergyDecay.energy_le_initial`, `EnergyDecay.energy_bounded`: an
@@ -13,17 +23,16 @@ Exact statements proved in this file:
   forces `E t ≤ E 0` for all `t ≥ 0`, since `(1 + t) ^ p ≥ 1`.
 
 Exact statements stated only, not proved, in this file:
-- `decayEstimate`: the full decay estimate for the wave equation, namely that
+- `DecayEstimate`: the full decay estimate for the wave equation, namely that
   the wave energy of a time-dependent `WaveDatum` is an `EnergyDecay` and
   satisfies `HasDecayRate · 1`. Its doc comment lists the remaining steps.
-- `morawetzToDecay`: the implication from a Morawetz bound plus energy
+- `MorawetzToDecay`: the implication from a Morawetz bound plus energy
   monotonicity to a (constant) decay rate. Its doc comment lists the
   remaining steps.
 
-Novelty tier: Tier 2. Packaging the wave energy, the Morawetz hypothesis,
-and the decay-rate predicate as Lean structures is a new formalization of
-known analysis for this project. It is the first verified step of Phase 5,
-not the phase. Nothing here claims a new mathematical result.
+Packaging the wave energy, the Morawetz hypothesis, and the decay-rate
+predicate as Lean structures is a new formalization of known analysis.
+Nothing here claims a new mathematical result.
 
 State of the art: the classical Morawetz / integrated local energy decay
 argument for the wave equation is in Morawetz, "Time decay for the
@@ -34,43 +43,44 @@ Chapter 7. Mathlib v4.36.0 has the real-power API used for the decay rate
 and the interval-integral API used for the Morawetz bound, but no wave
 equation, energy current, or decay estimate.
 
-Bottleneck gap: the Phase 5 stability argument needs a place to write down
+The stability argument needs a place to write down
 "the energy decays like `1 / (1 + t)`" before any estimate exists. A
 researcher who writes the decay estimate gets unknown identifier, because
 there is no wave datum, no wave energy, and no decay-rate predicate in Lean.
 This file gives the first such scaffolding, with the energy algebra proved
-and the hard estimates stated exactly, so the T2 energy-current track and
-the Morawetz track can land into named hypotheses instead of prose.
+and the hard estimates stated exactly, so the energy-current and Morawetz
+arguments can land into named hypotheses instead of prose.
 
 Hypotheses, named explicitly: `EnergyDecay` assumes `energy_nonneg`
 (nonnegativity of the energy at every time), `energy_antitone`
 (monotonicity on `[0, ∞)`), and `morawetz_bound` (the integrated bound
-`∫ t in 0..T, energy t ≤ C * energy 0` for some `C ≥ 0`). `decayEstimate`
-and `morawetzToDecay` assume those hypotheses and state what would follow;
+`∫ t in 0..T, energy t ≤ C * energy 0` for some `C ≥ 0`). `DecayEstimate`
+and `MorawetzToDecay` assume those hypotheses and state what would follow;
 they are Props, not theorems, and no proof of either is attempted here.
-The T2 energy-current track has not landed: this file is standalone, never
-imports a T2 file, and never imports the sibling `Morawetz.lean`; the wave
-energy of a Sobolev element is defined inline as `‖x‖^2 / 2` terms.
+This file is standalone: it imports neither the energy-current file nor
+`Morawetz.lean`; the wave energy of a Sobolev element is defined inline
+as `‖x‖^2 / 2` terms.
 
-Lean integrity audit: zero placeholders, no axiom beyond propext,
-Classical.choice, Quot.sound. Every new theorem below carries a #print
-axioms line, and the outputs are recorded in the coordinator's build log.
+The hypotheses are strong: the total energy of a free wave is conserved,
+so a nonzero free-wave energy does not satisfy them. The structure
+packages what a decay argument needs, to be established wherever it can
+be, for example for a local or weighted energy.
+
+Every theorem in this file depends only on the standard axioms `propext`,
+`Classical.choice`, and `Quot.sound`; the axiom check is run from
+`test/AxiomCheck.lean`.
 
 It would be misleading to claim that this file proves the full decay
 estimate or any part of Kerr stability. The decay estimate is stated only,
 and the Morawetz-to-decay implication is stated only, with a constant in
-the conclusion: the sharp constant-free rate in `decayEstimate` does not
+the conclusion: the sharp constant-free rate in `DecayEstimate` does not
 follow from the Morawetz bound and monotonicity alone (a step energy shows
 the constant cannot be forced to `1`), so absorbing the Morawetz constant
 is listed as a remaining step, not hidden. Energy monotonicity from the
-divergence theorem, the Morawetz bound from the T2 energy current, and the
+divergence theorem, the Morawetz bound from the energy current, and the
 pigeonhole step from the integral bound to pointwise decay are all still
 open.
 -/
-
-import PseudoRiemannian.SobolevSlice
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 open MeasureTheory
 
@@ -85,21 +95,21 @@ structure WaveDatum (n : ℕ) where
 
 /-- The wave energy of a datum: half the sum of the squared `L^2` norm of
 the time derivative and the squared `W^{1,2}` norm of the function. -/
-noncomputable def waveEnergy {n : ℕ} (d : WaveDatum n) : ℝ :=
+noncomputable def waveDatumEnergy {n : ℕ} (d : WaveDatum n) : ℝ :=
   (‖d.ut‖ ^ 2 + ‖d.u‖ ^ 2) / 2
 
 /-- The wave energy is nonnegative. -/
-theorem waveEnergy_nonneg {n : ℕ} (d : WaveDatum n) : 0 ≤ waveEnergy d := by
-  unfold waveEnergy
+theorem waveDatumEnergy_nonneg {n : ℕ} (d : WaveDatum n) : 0 ≤ waveDatumEnergy d := by
+  unfold waveDatumEnergy
   exact div_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (by norm_num)
 
 /-- The wave energy vanishes exactly on zero data. -/
-theorem waveEnergy_eq_zero {n : ℕ} (d : WaveDatum n) :
-    waveEnergy d = 0 ↔ d.u = 0 ∧ d.ut = 0 := by
+theorem waveDatumEnergy_eq_zero {n : ℕ} (d : WaveDatum n) :
+    waveDatumEnergy d = 0 ↔ d.u = 0 ∧ d.ut = 0 := by
   constructor
   · intro h
     have hsum : ‖d.ut‖ ^ 2 + ‖d.u‖ ^ 2 = 0 := by
-      unfold waveEnergy at h
+      unfold waveDatumEnergy at h
       linarith
     have hut2 : ‖d.ut‖ ^ 2 = 0 := by
       have hle : ‖d.ut‖ ^ 2 ≤ ‖d.ut‖ ^ 2 + ‖d.u‖ ^ 2 :=
@@ -114,19 +124,19 @@ theorem waveEnergy_eq_zero {n : ℕ} (d : WaveDatum n) :
     exact ⟨norm_eq_zero.mp (sq_eq_zero_iff.mp hu2),
       norm_eq_zero.mp (sq_eq_zero_iff.mp hut2)⟩
   · rintro ⟨hu, hut⟩
-    unfold waveEnergy
+    unfold waveDatumEnergy
     rw [hu, hut]
     simp
 
 /-- The wave energy scales quadratically: scaling the datum by `c` scales
 the energy by `c ^ 2`. -/
-theorem waveEnergy_smul {n : ℕ} (c : ℝ) (d : WaveDatum n) :
-    waveEnergy ⟨c • d.u, c • d.ut⟩ = c ^ 2 * waveEnergy d := by
-  unfold waveEnergy
+theorem waveDatumEnergy_smul {n : ℕ} (c : ℝ) (d : WaveDatum n) :
+    waveDatumEnergy ⟨c • d.u, c • d.ut⟩ = c ^ 2 * waveDatumEnergy d := by
+  unfold waveDatumEnergy
   simp only [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
   ring
 
-/-- An energy with the three properties the Phase 5 argument needs: it is
+/-- An energy with the three properties the decay argument needs: it is
 nonnegative at every time, it is antitone on `[0, ∞)`, and it satisfies a
 Morawetz (integrated) bound `∫ t in 0..T, energy t ≤ C * energy 0` for some
 `C ≥ 0`. The interval integral is defined for any function, so no
@@ -171,26 +181,26 @@ proved: there is an `EnergyDecay` whose energy at each time `t` is the wave
 energy of a time-dependent wave datum, and that energy decays at rate `1`,
 that is `E t ≤ E 0 / (1 + t)`.
 Remaining steps, in order:
-1. Morawetz bound from the T2 energy-current track: produce the constant
+1. Morawetz bound from the energy current: produce the constant
    `C` and the integrated bound `∫ t in 0..T, energy t ≤ C * energy 0`
-   for the wave energy. This track has not landed; the bound is only
+   for the wave energy. The bound is only
    assumed here, as the `morawetz_bound` field of `EnergyDecay`.
 2. Energy monotonicity from the divergence theorem: the wave-energy
    current has nonnegative divergence flux, so the wave energy is antitone
    on `[0, ∞)`. This is the `energy_antitone` field of `EnergyDecay`.
 3. Pigeonhole step from the integral bound to pointwise decay: the content
-   of `morawetzToDecay` below, turning the Morawetz bound plus
+   of `MorawetzToDecay` below, turning the Morawetz bound plus
    monotonicity into a decay rate.
-4. Absorb the Morawetz constant: `morawetzToDecay` yields the rate only
+4. Absorb the Morawetz constant: `MorawetzToDecay` yields the rate only
    up to a constant factor, while `HasDecayRate` here has constant `1`,
    so the constant must be tracked through steps 1–3 (or the energy
    rescaled) to reach the stated form.
 5. Assemble: exhibit the `EnergyDecay` and the datum-valued curve `d`
-   with `E.energy t = waveEnergy (d t)` at every time, and conclude
+   with `E.energy t = waveDatumEnergy (d t)` at every time, and conclude
    `HasDecayRate E.energy 1`. -/
-def decayEstimate (n : ℕ) : Prop :=
+def DecayEstimate (n : ℕ) : Prop :=
   (∃ E : EnergyDecay, ∃ d : ℝ → WaveDatum n,
-    (∀ t, E.energy t = waveEnergy (d t)) ∧ HasDecayRate E.energy 1)
+    (∀ t, E.energy t = waveDatumEnergy (d t)) ∧ HasDecayRate E.energy 1)
 
 /-- The Morawetz-to-decay implication, stated, not proved: a Morawetz bound
 plus energy monotonicity imply a decay rate, up to a constant factor. The
@@ -212,7 +222,7 @@ Remaining steps, in order:
    and for `t ≥ C` use the `1 / t` bound from step 2.
 4. Combine with the single constant `C' = C + 1` to get
    `E t ≤ C' * E 0 / (1 + t)` for all `t ≥ 0`. -/
-def morawetzToDecay : Prop :=
+def MorawetzToDecay : Prop :=
   ∀ (E : ℝ → ℝ) (C : ℝ), 0 ≤ C → (∀ t, 0 ≤ E t) →
     AntitoneOn E (Set.Ici 0) →
     (∀ T, 0 ≤ T → ∫ t in (0 : ℝ)..T, E t ≤ C * E 0) →
@@ -220,9 +230,3 @@ def morawetzToDecay : Prop :=
 
 end
 
-#print axioms waveEnergy_nonneg
-#print axioms waveEnergy_eq_zero
-#print axioms waveEnergy_smul
-#print axioms EnergyDecay.energy_le_initial
-#print axioms EnergyDecay.energy_bounded
-#print axioms HasDecayRate.le_initial

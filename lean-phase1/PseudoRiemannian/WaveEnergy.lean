@@ -1,7 +1,16 @@
 /-
 Copyright (c) 2026 Richardson Dackam. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
 
+import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+
+/-!
 # Gronwall and energy estimates for the linear wave equation
 
 What is proved here (Minkowski space `ℝ^{1+3}`, space `EuclideanSpace ℝ (Fin 3)`):
@@ -49,28 +58,21 @@ What is proved here (Minkowski space `ℝ^{1+3}`, space `EuclideanSpace ℝ (Fin
    step, stated as the named hypothesis `hCSY`). The bound is the Gronwall
    bound `gronwallBound (E 0) 1 (M² / 2) t` in closed form. It is an explicit
    exponential Gronwall bound with a source term, equivalent in form to the
-   checklist's `(E(0) + ∫₀ᵗ ‖F‖₂)²` bound (which would follow from the same
+   `(E(0) + ∫₀ᵗ ‖F‖₂)²` bound (which would follow from the same
    identity by integrating `d/dt √E` instead; the Gronwall route is the one
    proved here).
 
-Novelty tier: Tier 2. These are new formalizations of classical estimates
-(Gronwall; the energy identity and energy estimate for the linear wave
-equation, Evans, Partial Differential Equations, 2010, Chapter 2 and
-Chapter 7), not new mathematical results.
+These are new formalizations of classical estimates (Gronwall; the energy
+identity and energy estimate for the linear wave equation, Evans, Partial
+Differential Equations, 2010, Chapter 2 and Chapter 7), not new mathematical
+results.
 
 Limit: smooth solutions are assumed (the fields and the hypotheses `hkin`,
 `hgrad`, `hdiv` are inputs); existence of wave solutions is NOT proved;
 flat Minkowski space only; no energy current / divergence theorem on a
-Lorentzian domain is proved here (that is the sibling track's item).
-
-Lean 4.36.0, Mathlib v4.36.0.
+Lorentzian domain is proved here; that is the subject of
+`PseudoRiemannian.EnergyCurrents`.
 -/
-
-import Mathlib.Analysis.ODE.Gronwall
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 
 open MeasureTheory
 open scoped BigOperators
@@ -300,13 +302,3 @@ theorem waveEnergy_estimate
 
 end
 
-#print axioms gronwall_bound_with_source
-#print axioms gronwall_exp
-#print axioms waveEnergy
-#print axioms waveSourcePairing
-#print axioms dAlembertian
-#print axioms waveEnergy_hasDerivAt
-#print axioms waveEnergy_deriv_eq
-#print axioms waveEnergy_conserved
-#print axioms energy_estimate_of_deriv_le
-#print axioms waveEnergy_estimate

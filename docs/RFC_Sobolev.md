@@ -1,7 +1,7 @@
 # RFC: Sobolev spaces in Mathlib
 
 Date: 26 Nov 2026. Status: draft for Phase 0. No Lean code in this file.
-Definitions are stated in prose only. Phase 3 code waits on approval.
+Definitions are stated in prose only. Phase 3 code exists and builds (see docs/CHECKLIST.md).
 
 ## Correction to the plan
 
@@ -13,6 +13,14 @@ exist in the v4.23.0 tree, and no name matching `MemSobolev`,
 the tree. See Audit/inventory.md. The plan's Sobolev section was
 written against a newer Mathlib or against the arXiv paper
 (arXiv 2510.24060) rather than the v4.23.0 tree.
+
+Update, 1 Dec 2026: the project baseline is now Mathlib v4.36.0.
+That tree does hold Mathlib/Analysis/Distribution/Sobolev.lean,
+with `TemperedDistribution.MemSobolev` and
+`BesselPotentialSpace`, and it holds the tempered distribution
+layer at Mathlib/Analysis/Distribution/TemperedDistribution.lean.
+The correction above and the list below describe v4.23.0 only,
+kept as the record of the old baseline.
 
 What v4.23.0 actually has:
 
@@ -31,6 +39,14 @@ What v4.23.0 actually has:
 ## Design, in order
 
 Build in this order. Each step is usable before the next lands.
+
+Update, 1 Dec 2026: the build ran in the swapped order. Step 2
+came first: W^{1,2} on R^n through weak derivatives
+(SobolevSlice.lean). The Bessel layer of step 1 enters as the
+witness for the H^1 = W^{1,2} bridge, through
+`TemperedDistribution.MemSobolev`. The swap is the one the
+'What would change the decision' section allows. The list below
+keeps the order as first written.
 
 1. Bessel potential spaces on flat space first. A tempered
    distribution u is in H^{s,p} when its Bessel potential is in

@@ -1,27 +1,7 @@
 /-
-SobolevTrace.lean — the trace map for the model case: one face of the unit cube.
-Run: handover-geometry-pde-embeddings-trace-mac-2026-11-30, v03.
-Baseline: Mathlib v4.36.0, commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
-
-WHAT IS PROVED HERE (labelled exactly; see also the generator log):
-- C3, model case, smooth part: on the unit cube `cubeQ` (the interior of
-  `[0,1]^3`), for globally smooth functions (`SmoothCube`), the jet into
-  `H^1(cubeQ)` is defined (`cubeJet`, with its components proved to satisfy
-  every edge identity), and the trace map on smooth functions
-  (`traceSmoothLin : SmoothCube →ₗ[ℝ] Lp ℝ 2 (volume.restrict faceQ)`,
-  evaluation at the face `x₀ = 0`) is defined and linear.
-- The one-dimensional fundamental theorem along the first coordinate is
-  proved (`trace_ftc`): the face value equals the value at `x₀ = 1` minus
-  the integral of the first line derivative. This is the pointwise identity
-  from which the `L^2` trace estimate is proved.
-- NOT proved here: the `L^2` trace estimate
-  `‖trace u‖₂ ≤ C (‖u‖₂ + ‖∂₁u‖₂)` on the cube, and its extension to the
-  closure of the smooth-up-to-the-boundary jets. That estimate needs the
-  Fubini identification of the cube volume with the product of the interval
-  and the face volume, which is not in this file. Nothing in this file
-  claims it.
-- The file contains no placeholders; axioms only propext, Classical.choice,
-  Quot.sound (checked by the `#print axioms` lines at the end of the file).
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
 -/
 
 import Mathlib.Analysis.Distribution.Distribution
@@ -37,6 +17,30 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import PseudoRiemannian.SobolevUnweighted
 import PseudoRiemannian.SobolevHilbert
 import PseudoRiemannian.SobolevEmbeddings
+
+/-!
+SobolevTrace.lean — the trace map for the model case: one face of the unit cube.
+
+What is proved here:
+- Trace, model case, smooth part: on the unit cube `cubeQ` (the interior of
+  `[0,1]^3`), for globally smooth functions (`smoothCube`), the jet into
+  `H^1(cubeQ)` is defined (`cubeJet`, with its components proved to satisfy
+  every edge identity), and the trace map on smooth functions
+  (`traceSmoothLin : smoothCube →ₗ[ℝ] Lp ℝ 2 (volume.restrict faceQ)`,
+  evaluation at the face `x₀ = 0`) is defined and linear.
+- The one-dimensional fundamental theorem along the first coordinate is
+  proved (`trace_ftc`): the face value equals the value at `x₀ = 1` minus
+  the integral of the first line derivative. This is the pointwise identity
+  from which the `L^2` trace estimate is proved.
+- NOT proved here: the `L^2` trace estimate
+  `‖trace u‖₂ ≤ C (‖u‖₂ + ‖∂₁u‖₂)` on the cube, and its extension to the
+  closure of the smooth-up-to-the-boundary jets. That estimate needs the
+  Fubini identification of the cube volume with the product of the interval
+  and the face volume, which is not in this file. Nothing in this file
+  claims it.
+- The file contains no placeholders; axioms only propext, Classical.choice,
+  Quot.sound (checked by the `#print axioms` lines at the end of the file).
+-/
 
 open MeasureTheory
 open TopologicalSpace
@@ -141,7 +145,7 @@ theorem memLp_of_boundedOn {n : ℕ} {f : E n → ℝ} (hf : Continuous f)
 /-- Globally smooth functions: the generating class for the trace jets
 (no compact-support condition; boundedness on the closed cube gives the
 `MemLp` statements). -/
-def SmoothCube : Submodule ℝ (E 3 → ℝ) where
+def smoothCube : Submodule ℝ (E 3 → ℝ) where
   carrier := {f | ContDiff ℝ ⊤ f}
   add_mem' := by
     intro f g hf hg
@@ -287,7 +291,7 @@ noncomputable def cubeJet (f : E 3 → ℝ) (hf : ContDiff ℝ ⊤ f) : Hk 3 1 c
 
 /-- The linear map sending a smooth function on the cube to its jet in
 `H^1(cubeQ)`. -/
-noncomputable def cubeJetLin : SmoothCube →ₗ[ℝ] Hk 3 1 cubeQ where
+noncomputable def cubeJetLin : smoothCube →ₗ[ℝ] Hk 3 1 cubeQ where
   toFun f := cubeJet (f : E 3 → ℝ) f.2
   map_add' := by
     intro f g
@@ -380,7 +384,7 @@ theorem memLp_trace (f : E 3 → ℝ) (hf : ContDiff ℝ ⊤ f) :
 
 /-- The trace map on smooth functions on the cube, into `L^2` of the face. -/
 noncomputable def traceSmoothLin :
-    SmoothCube →ₗ[ℝ] Lp ℝ 2 (volume.restrict (faceQ : Set (E 2))) where
+    smoothCube →ₗ[ℝ] Lp ℝ 2 (volume.restrict (faceQ : Set (E 2))) where
   toFun f := (memLp_trace (f : E 3 → ℝ) f.2).toLp (traceFun (f : E 3 → ℝ))
   map_add' := by
     intro f g
@@ -443,35 +447,5 @@ theorem trace_ftc (f : E 3 → ℝ) (hf : ContDiff ℝ ⊤ f) (y : E 2) :
   show f (linePoint 0 y) =
     f (linePoint 1 y) - (f (linePoint 1 y) - f (linePoint 0 y))
   ring
-
-/-! ### Axiom checks (C5): every theorem and definition in this file -/
-
-#print axioms cubeQ
-#print axioms faceQ
-#print axioms isClosed_Icc_euclid
-#print axioms isBounded_Icc_euclid
-#print axioms isCompact_Icc_euclid
-#print axioms cubeQ_subset_Icc
-#print axioms volume_cubeQ_lt_top
-#print axioms memLp_of_boundedOn
-#print axioms SmoothCube
-#print axioms memLp_cube
-#print axioms memLp_cube_lineDeriv
-#print axioms cubeJetAmbient
-#print axioms cubeJetAmbient_zero
-#print axioms cubeJetAmbient_step
-#print axioms cubeJetTuple_zero
-#print axioms cubeJetTuple_step
-#print axioms cubeJet
-#print axioms cubeJetLin
-#print axioms linePoint
-#print axioms facePoint
-#print axioms linePoint_add
-#print axioms traceFun
-#print axioms continuous_facePoint
-#print axioms continuous_traceFun
-#print axioms memLp_trace
-#print axioms traceSmoothLin
-#print axioms trace_ftc
 
 end PseudoRiemannian

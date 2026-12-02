@@ -22,9 +22,6 @@ general-manifold Levi-Civita connection, or anything about Sobolev theory, Einst
 equations, or Kerr stability. Riemann, Ricci and scalar here are the coordinate
 component definitions in `PseudoRiemannian.LeviCivita`, on `R^4` only.
 
-Novelty tier: Tier 2, incremental API.
-
-Lean 4.36.0, Mathlib v4.36.0.
 -/
 
 @[expose] public section
@@ -77,10 +74,3 @@ theorem minkowski_scalar_eq_zero (x : Fin 4 → ℝ) :
     scalarCurvature 4 (flatChristoffel 4) minkowskiInverseComponents x = 0 := by
   simp [scalarCurvature, minkowski_ricci_eq_zero]
 
-#print axioms minkowski_christoffel_eq_zero
-#print axioms minkowski_torsionFree
-#print axioms minkowski_metricCompatible
-#print axioms minkowski_riemann_eq_zero
-#print axioms minkowski_ricci_eq_zero
-#print axioms minkowski_scalar_eq_zero
-#print axioms minkowski_leviCivita

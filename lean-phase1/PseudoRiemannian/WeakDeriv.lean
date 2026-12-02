@@ -1,15 +1,9 @@
 /-
-WeakDeriv.lean — weak derivatives on the v02 Sobolev carrier.
-
-For a weight `W : SobolevWeight n k Ω`, a multi-index `α : MultiIndex n k`,
-an open set `Ω ⊆ EuclideanSpace ℝ (Fin n)`, and `p : ℝ≥0∞` with `1 ≤ p`,
-`HasWeakDerivOn Ω u v m` is the slice's `HasWeakDeriv` with `⊤` replaced by
-`Ω`: both functions are locally integrable on `Ω` and the distributional
-line derivative of the distribution of `u` equals the distribution of `v`.
-The file also builds the pairing of an `Lp` function against a test
-function and the weak-defect continuous linear map used to cut out the
-Sobolev space as a kernel intersection.
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
 -/
+
 import Mathlib.Analysis.Distribution.Distribution
 import Mathlib.Analysis.Distribution.DerivNotation
 import Mathlib.Analysis.Distribution.TestFunction
@@ -25,6 +19,19 @@ import Mathlib.Analysis.Normed.Lp.PiLp
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import PseudoRiemannian.MultiIndex
 import PseudoRiemannian.SobolevWeight
+
+/-!
+WeakDeriv.lean — weak derivatives on the Sobolev carrier.
+
+For a weight `W : SobolevWeight n k Ω`, a multi-index `α : MultiIndex n k`,
+an open set `Ω ⊆ EuclideanSpace ℝ (Fin n)`, and `p : ℝ≥0∞` with `1 ≤ p`,
+`HasWeakDerivOn Ω u v m` is the slice's `HasWeakDeriv` with `⊤` replaced by
+`Ω`: both functions are locally integrable on `Ω` and the distributional
+line derivative of the distribution of `u` equals the distribution of `v`.
+The file also builds the pairing of an `Lp` function against a test
+function and the weak-defect continuous linear map used to cut out the
+Sobolev space as a kernel intersection.
+-/
 
 open MeasureTheory Distribution
 open scoped MeasureTheory NNReal ENNReal LineDeriv
@@ -71,7 +78,7 @@ theorem ae_measure_of_ae {α : MultiIndex n k} {s : E n → Prop}
 
 /-! ### Local integrability of `Lp` functions -/
 
-theorem memLp_locallyIntegrableOn [LocalControl W p] {α : MultiIndex n k}
+theorem memLp_locallyIntegrableOn [IsLocalControl W p] {α : MultiIndex n k}
     (x : Lp ℝ p (W.measure α)) :
     LocallyIntegrableOn (x : E n → ℝ) (Ω : Set (E n)) volume := by
   intro x₀ hx₀
@@ -79,7 +86,7 @@ theorem memLp_locallyIntegrableOn [LocalControl W p] {α : MultiIndex n k}
   have hK : IsCompact (Metric.closedBall x₀ (r / 2)) := isCompact_closedBall _ _
   have hKΩ : Metric.closedBall x₀ (r / 2) ⊆ (Ω : Set (E n)) :=
     (Metric.closedBall_subset_ball (show r / 2 < r by linarith)).trans hball
-  obtain ⟨C, hC⟩ := LocalControl.bound (W := W) (p := p)
+  obtain ⟨C, hC⟩ := IsLocalControl.bound (W := W) (p := p)
     (Metric.closedBall x₀ (r / 2)) hK hKΩ α
   have hfin : eLpNorm (fun a => (x : E n → ℝ) a) 1
       (volume.restrict (Metric.closedBall x₀ (r / 2))) < ⊤ :=
@@ -192,7 +199,7 @@ theorem testFun_bound (φ : TestFunction Ω ℝ ⊤) :
     simp
 
 /-- A test function is `MemLp` in every weighted measure. -/
-theorem memLp_testFun [LocalControl W p] (α : MultiIndex n k)
+theorem memLp_testFun [IsLocalControl W p] (α : MultiIndex n k)
     (φ : TestFunction Ω ℝ ⊤) :
     MemLp (φ : E n → ℝ) p (W.measure α) := by
   obtain ⟨M, hM0, hM⟩ := testFun_bound φ
@@ -216,7 +223,7 @@ theorem memLp_testFun [LocalControl W p] (α : MultiIndex n k)
     rw [← lt_top_iff_ne_top]
     have hK : IsCompact (tsupport φ) := TestFunction.hasCompactSupport φ
     have hw_int : IntegrableOn (W.w α) (tsupport φ) (volume.restrict (Ω : Set (E n))) :=
-      (W.locallyIntegrable α).integrableOn_isCompact hK
+      (W.locally_integrable α).integrableOn_isCompact hK
     have hw_fin : (∫⁻ a in tsupport φ, W.w α a ∂(volume.restrict (Ω : Set (E n)))) < ⊤ := by
       have hw_int' : Integrable (W.w α)
           ((volume.restrict (Ω : Set (E n))).restrict (tsupport φ)) := hw_int
@@ -296,11 +303,11 @@ theorem memLp_testFun [LocalControl W p] (α : MultiIndex n k)
             (ne_of_lt hw_fin))
 
 /-- The `Lp` representative of a test function. -/
-noncomputable def testFunLpOn (α : MultiIndex n k) [LocalControl W p]
+noncomputable def testFunLpOn (α : MultiIndex n k) [IsLocalControl W p]
     (φ : TestFunction Ω ℝ ⊤) : Lp ℝ p (W.measure α) :=
   (memLp_testFun (W := W) (p := p) α φ).toLp
 
-theorem testFunLpOn_coeFn (α : MultiIndex n k) [LocalControl W p]
+theorem testFunLpOn_coeFn (α : MultiIndex n k) [IsLocalControl W p]
     (φ : TestFunction Ω ℝ ⊤) :
     ((testFunLpOn (W := W) (p := p) α φ : Lp ℝ p (W.measure α)) : E n → ℝ)
       =ᵐ[W.measure α] (φ : E n → ℝ) :=
@@ -309,7 +316,7 @@ theorem testFunLpOn_coeFn (α : MultiIndex n k) [LocalControl W p]
 /-! ### Pairing an `Lp` function against a test function -/
 
 /-- The product of an `Lp` function with a test function is integrable. -/
-theorem integrable_mul_testFun [LocalControl W p] {α : MultiIndex n k}
+theorem integrable_mul_testFun [IsLocalControl W p] {α : MultiIndex n k}
     (x : Lp ℝ p (W.measure α)) (ψ : TestFunction Ω ℝ ⊤) :
     Integrable (fun a => (x : E n → ℝ) a * ψ a) volume := by
   have hx : IntegrableOn (x : E n → ℝ) (tsupport ψ) volume :=
@@ -332,12 +339,12 @@ theorem integrable_mul_testFun [LocalControl W p] {α : MultiIndex n k}
 
 /-- The integral of an `Lp` function against a test function is bounded by a
 constant (depending only on the test function) times the `Lp` norm. -/
-theorem norm_integral_mul_testFun_le [LocalControl W p] {α : MultiIndex n k}
+theorem norm_integral_mul_testFun_le [IsLocalControl W p] {α : MultiIndex n k}
     (ψ : TestFunction Ω ℝ ⊤) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x : Lp ℝ p (W.measure α),
       ‖∫ a, (x : E n → ℝ) a * ψ a‖ ≤ C * ‖x‖ := by
   obtain ⟨M, hM0, hM⟩ := testFun_bound ψ
-  obtain ⟨C, hC⟩ := LocalControl.bound (W := W) (p := p) (tsupport ψ)
+  obtain ⟨C, hC⟩ := IsLocalControl.bound (W := W) (p := p) (tsupport ψ)
     (TestFunction.hasCompactSupport ψ)
     ψ.tsupport_subset α
   refine ⟨M * C.toReal, by positivity, fun x => ?_⟩
@@ -394,7 +401,7 @@ theorem norm_integral_mul_testFun_le [LocalControl W p] {α : MultiIndex n k}
     _ = (M * C.toReal) * ‖x‖ := by rw [h7]; ring
 
 /-- The pairing `(x, ψ) ↦ ∫ (x a * ψ a)` as a continuous linear map on `Lp`. -/
-noncomputable def testPairing [LocalControl W p] (α : MultiIndex n k)
+noncomputable def testPairing [IsLocalControl W p] (α : MultiIndex n k)
     (ψ : TestFunction Ω ℝ ⊤) :
     Lp ℝ p (W.measure α) →L[ℝ] ℝ :=
   LinearMap.mkContinuous
@@ -451,14 +458,14 @@ noncomputable def testPairing [LocalControl W p] (α : MultiIndex n k)
     } (Classical.choose (norm_integral_mul_testFun_le (W := W) (p := p) (α := α) ψ))
     (Classical.choose_spec (norm_integral_mul_testFun_le (W := W) (p := p) (α := α) ψ)).2
 
-theorem testPairing_apply [LocalControl W p] (α : MultiIndex n k)
+theorem testPairing_apply [IsLocalControl W p] (α : MultiIndex n k)
     (ψ : TestFunction Ω ℝ ⊤) (x : Lp ℝ p (W.measure α)) :
     testPairing (W := W) (p := p) α ψ x = ∫ a, (x : E n → ℝ) a * ψ a := by
   simp [testPairing, LinearMap.mkContinuous_apply]
 
 /-- The weak defect: the linear functional measuring failure of the
 integration-by-parts identity for the edge `α → α.step i hi` against `φ`. -/
-noncomputable def weakDefect [LocalControl W p] (α : MultiIndex n k) (i : Fin n)
+noncomputable def weakDefect [IsLocalControl W p] (α : MultiIndex n k) (i : Fin n)
     (hi : α.order < k) (φ : TestFunction Ω ℝ ⊤) :
     PiLp p (fun β : MultiIndex n k => Lp ℝ p (W.measure β)) →L[ℝ] ℝ where
   toFun x := testPairing (W := W) (p := p) (α.step i hi) φ (x (α.step i hi)) +
@@ -480,7 +487,7 @@ noncomputable def weakDefect [LocalControl W p] (α : MultiIndex n k) (i : Fin n
         (PiLp.continuous_apply (p := p)
           (β := fun β : MultiIndex n k => Lp ℝ p (W.measure β)) (i := α)))
 
-theorem weakDefect_apply [LocalControl W p] (α : MultiIndex n k) (i : Fin n)
+theorem weakDefect_apply [IsLocalControl W p] (α : MultiIndex n k) (i : Fin n)
     (hi : α.order < k) (φ : TestFunction Ω ℝ ⊤)
     (x : PiLp p (fun β : MultiIndex n k => Lp ℝ p (W.measure β))) :
     weakDefect (W := W) (p := p) α i hi φ x =
@@ -493,18 +500,5 @@ theorem weakDefect_apply [LocalControl W p] (α : MultiIndex n k) (i : Fin n)
         (TestFunction.lineDerivCLM ℝ (EuclideanSpace.single i 1) φ) (x α) = _
   simp only [testPairing_apply]
 
-#print axioms HasWeakDerivOn.unique
-#print axioms HasWeakDerivOn.congr_ae
-#print axioms HasWeakDerivOn.iff_integral
-#print axioms HasWeakDerivOn.zero
-#print axioms HasWeakDerivOn.add
-#print axioms HasWeakDerivOn.smul
-#print axioms testFun_bound
-#print axioms memLp_testFun
-#print axioms testFunLpOn_coeFn
-#print axioms integrable_mul_testFun
-#print axioms norm_integral_mul_testFun_le
-#print axioms testPairing_apply
-#print axioms weakDefect_apply
 
 end PseudoRiemannian

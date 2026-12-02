@@ -20,11 +20,11 @@ public import Mathlib.Analysis.Calculus.FDeriv.Linear
 What is proved here, using the project's own coordinate-component definitions
 `ricciComponents` and `scalarCurvature` from `PseudoRiemannian.LeviCivita`:
 - `einsteinComponents`: the Einstein tensor `G_jl = Ric_jl - (1/2) R g_jl`;
-- `vacuumEinsteinRicci` and `vacuumEinsteinTensor`: the vacuum Einstein
+- `VacuumEinsteinRicci` and `VacuumEinsteinTensor`: the vacuum Einstein
   equations in `Ric = 0` form and in `G = 0` form;
-- `ricci_zero_implies_einstein_zero`: `Ric = 0` implies `G = 0` in general
+- `einstein_zero_of_ricci_zero`: `Ric = 0` implies `G = 0` in general
   (the scalar curvature is the trace of Ricci, so it vanishes too);
-- `einstein_zero_implies_ricci_zero`: `G = 0` implies `Ric = 0` in 4D,
+- `ricci_zero_of_einstein_zero`: `G = 0` implies `Ric = 0` in 4D,
   given the trace identity `sum_j sum_l g^{jl} g_jl = 4`;
 - `minkowski_trace_identity`: the trace identity for Minkowski, by fin_cases;
 - `minkowski_vacuum_iff`: the two vacuum forms are equivalent for Minkowski;
@@ -36,14 +36,11 @@ What is proved here, using the project's own coordinate-component definitions
   equal to the standard Schwarzschild symbol table, following the pattern of
   `PseudoRiemannian.SphereTestSpherical`.
 
-Novelty tier: Tier 2, incremental API. This is new formalisation, not a
-research result.
-
 What is NOT proved here: divergence-free of the Einstein tensor from the
-Bianchi identities (Queued: it needs general Bianchi machinery that does not
+Bianchi identities (it needs general Bianchi machinery that does not
 exist yet), a general manifold Einstein tensor, and no Kerr content.
 
-Lean 4.36.0, Mathlib v4.36.0. Signature lock: (p, q) = (3, 1), (-, +, +, +).
+Signature: `(p, q) = (3, 1)`, `(-, +, +, +)`.
 Coordinate order for Schwarzschild: (t, r, theta, phi) = indices 0, 1, 2, 3.
 -/
 
@@ -65,13 +62,13 @@ noncomputable def einsteinComponents (n : ℕ)
 
 /-- The vacuum Einstein equations in `Ric = 0` form: Ricci vanishes at
 every point of the chart. -/
-def vacuumEinsteinRicci (n : ℕ)
+def VacuumEinsteinRicci (n : ℕ)
     (Γ : (Fin n → ℝ) → ChristoffelSymbols n) : Prop :=
   ∀ x j l, ricciComponents n Γ x j l = 0
 
 /-- The vacuum Einstein equations in `G = 0` form: the Einstein tensor
 vanishes at every point of the chart. -/
-def vacuumEinsteinTensor (n : ℕ)
+def VacuumEinsteinTensor (n : ℕ)
     (Γ : (Fin n → ℝ) → ChristoffelSymbols n)
     (g : (Fin n → ℝ) → Fin n → Fin n → ℝ)
     (ginv : Fin n → Fin n → ℝ) : Prop :=
@@ -79,11 +76,11 @@ def vacuumEinsteinTensor (n : ℕ)
 
 /-- `Ric = 0` implies `G = 0` in any dimension: the scalar curvature is
 the trace of Ricci, so it vanishes too, and `G = Ric - (1/2) R g`. -/
-theorem ricci_zero_implies_einstein_zero {n : ℕ}
+theorem einstein_zero_of_ricci_zero {n : ℕ}
     {Γ : (Fin n → ℝ) → ChristoffelSymbols n}
     {g : (Fin n → ℝ) → Fin n → Fin n → ℝ}
     {ginv : Fin n → Fin n → ℝ}
-    (h : vacuumEinsteinRicci n Γ) : vacuumEinsteinTensor n Γ g ginv := by
+    (h : VacuumEinsteinRicci n Γ) : VacuumEinsteinTensor n Γ g ginv := by
   intro x j l
   have h' : ∀ (x : Fin n → ℝ) (j l : Fin n),
       ricciComponents n Γ x j l = 0 := h
@@ -116,12 +113,12 @@ theorem einstein_trace_sum
 /-- `G = 0` implies `Ric = 0` in 4D, given the trace identity
 `sum_j sum_l g^{jl} g_jl = 4`: tracing `G` gives `0 = R - (1/2) R * 4`,
 so `R = 0`, and then `Ric = G + (1/2) R g = 0`. -/
-theorem einstein_zero_implies_ricci_zero
+theorem ricci_zero_of_einstein_zero
     {Γ : (Fin 4 → ℝ) → ChristoffelSymbols 4}
     {g : (Fin 4 → ℝ) → Fin 4 → Fin 4 → ℝ}
     {ginv : Fin 4 → Fin 4 → ℝ}
     (htrace : ∀ x, ∑ j, ∑ l, ginv j l * g x j l = 4)
-    (h : vacuumEinsteinTensor 4 Γ g ginv) : vacuumEinsteinRicci 4 Γ := by
+    (h : VacuumEinsteinTensor 4 Γ g ginv) : VacuumEinsteinRicci 4 Γ := by
   intro x j l
   have h' : ∀ (x : Fin 4 → ℝ) (j l : Fin 4),
       einsteinComponents 4 Γ g ginv x j l = 0 := h
@@ -156,11 +153,11 @@ theorem minkowski_trace_identity (x : Fin 4 → ℝ) :
 
 /-- For Minkowski the two vacuum forms are equivalent. -/
 theorem minkowski_vacuum_iff :
-    vacuumEinsteinRicci 4 (flatChristoffel 4) ↔
-      vacuumEinsteinTensor 4 (flatChristoffel 4)
+    VacuumEinsteinRicci 4 (flatChristoffel 4) ↔
+      VacuumEinsteinTensor 4 (flatChristoffel 4)
         minkowskiMetric.constantComponents minkowskiInverseComponents :=
-  ⟨fun h => ricci_zero_implies_einstein_zero h,
-   fun h => einstein_zero_implies_ricci_zero
+  ⟨fun h => einstein_zero_of_ricci_zero h,
+   fun h => ricci_zero_of_einstein_zero
      (fun x => minkowski_trace_identity x) h⟩
 
 /-- The Minkowski Einstein tensor is zero: Ricci and scalar curvature
@@ -170,13 +167,6 @@ theorem minkowski_einstein_eq_zero (x : Fin 4 → ℝ) (j l : Fin 4) :
       minkowskiInverseComponents x j l = 0 := by
   simp [einsteinComponents, minkowski_ricci_eq_zero, minkowski_scalar_eq_zero]
 
-#print axioms ricci_zero_implies_einstein_zero
-#print axioms einstein_trace_sum
-#print axioms einstein_zero_implies_ricci_zero
-#print axioms minkowski_constantComponents_apply
-#print axioms minkowski_trace_identity
-#print axioms minkowski_vacuum_iff
-#print axioms minkowski_einstein_eq_zero
 
 /- ## Schwarzschild (U4)
 
@@ -186,8 +176,8 @@ where `f = 1 - 2M / r`: `g_tt = (2M - r) / r = -(1 - 2M / r)`,
 `g_rr = r / (r - 2M) = 1 / f`, `g_theta theta = r^2`,
 `g_phi phi = r^2 sin^2 theta`. The factored form keeps every denominator
 a plain `r`, `r - 2M`, or `sin theta`, which is what the `field_simp`
-steps need. `schMetric_brief_form` records the equality with the forms
-in the brief. Chart: `M > 0`, `r > 2M`, `sin theta ≠ 0`.
+steps need. `schMetric_brief_form` records the equality with the standard
+factored forms. Chart: `M > 0`, `r > 2M`, `sin theta ≠ 0`.
 -/
 
 /-- Partial derivative, in direction `k`, of a scalar function of one
@@ -258,7 +248,7 @@ theorem hasDerivAt_sq (r : ℝ) :
   simpa [pow_one] using h
 
 /-- Derivative of `2M - t`. -/
-theorem hasDerivAt_2M_sub (M r : ℝ) :
+theorem hasDerivAt_2m_sub (M r : ℝ) :
     HasDerivAt (fun t => 2 * M - t) (-1) r := by
   simpa using (hasDerivAt_id r).const_sub (2 * M)
 
@@ -311,7 +301,7 @@ theorem hasDerivAt_one_div (r : ℝ) (hr0 : r ≠ 0) :
 /-- Derivative of `g_tt = (2M - t) / t`: `-2M / r^2`. -/
 theorem hasDerivAt_sch_gtt (M r : ℝ) (hr0 : r ≠ 0) :
     HasDerivAt (fun t => (2 * M - t) / t) (-2 * M / r ^ 2) r := by
-  have h := (hasDerivAt_2M_sub M r).fun_div (hasDerivAt_id' r) hr0
+  have h := (hasDerivAt_2m_sub M r).fun_div (hasDerivAt_id' r) hr0
   exact h.congr_deriv (by
     change (-1 * r - (2 * M - r) * 1) / r ^ 2 = -2 * M / r ^ 2
     ring)
@@ -330,7 +320,7 @@ theorem hasDerivAt_sch_grr (M r : ℝ) (h2M : r - 2 * M ≠ 0) :
 
 /-- Derivative of `A = M / (t * (t - 2M))`, the `Gamma^t_{tr}` value:
 `-2M (r - M) / (r^2 (r - 2M)^2)`. -/
-theorem hasDerivAt_schA (M r : ℝ) (hr0 : r ≠ 0) (h2M : r - 2 * M ≠ 0) :
+theorem hasDerivAt_sch_a (M r : ℝ) (hr0 : r ≠ 0) (h2M : r - 2 * M ≠ 0) :
     HasDerivAt (fun t => M / (t * (t - 2 * M)))
       (-2 * M * (r - M) / (r ^ 2 * (r - 2 * M) ^ 2)) r := by
   have hden : HasDerivAt (fun t => t * (t - 2 * M))
@@ -349,10 +339,10 @@ theorem hasDerivAt_schA (M r : ℝ) (hr0 : r ≠ 0) (h2M : r - 2 * M ≠ 0) :
     ring)
 
 /-- Derivative of `-A`, the `Gamma^r_{rr}` value. -/
-theorem hasDerivAt_neg_schA (M r : ℝ) (hr0 : r ≠ 0) (h2M : r - 2 * M ≠ 0) :
+theorem hasDerivAt_neg_sch_a (M r : ℝ) (hr0 : r ≠ 0) (h2M : r - 2 * M ≠ 0) :
     HasDerivAt (fun t => -(M / (t * (t - 2 * M))))
       (2 * M * (r - M) / (r ^ 2 * (r - 2 * M) ^ 2)) r := by
-  have h := (hasDerivAt_schA M r hr0 h2M).neg
+  have h := (hasDerivAt_sch_a M r hr0 h2M).neg
   exact h.congr_deriv (by
     show -(-2 * M * (r - M) / (r ^ 2 * (r - 2 * M) ^ 2))
       = 2 * M * (r - M) / (r ^ 2 * (r - 2 * M) ^ 2)
@@ -360,7 +350,7 @@ theorem hasDerivAt_neg_schA (M r : ℝ) (hr0 : r ≠ 0) (h2M : r - 2 * M ≠ 0) 
 
 /-- Derivative of `B = M (t - 2M) / t^3`, the `Gamma^r_{tt}` value:
 `M (-2r + 6M) / r^4`. -/
-theorem hasDerivAt_schB (M r : ℝ) (hr0 : r ≠ 0) :
+theorem hasDerivAt_sch_b (M r : ℝ) (hr0 : r ≠ 0) :
     HasDerivAt (fun t => M * (t - 2 * M) / t ^ 3)
       (M * (-2 * r + 6 * M) / r ^ 4) r := by
   have hnum : HasDerivAt (fun t => M * (t - 2 * M)) M r := by
@@ -403,7 +393,7 @@ noncomputable def schInvMetric (M : ℝ) : (Fin 4 → ℝ) → Fin 4 → Fin 4 �
       else 1 / ((y 1) ^ 2 * Real.sin (y 2) ^ 2))
     else 0
 
-/-- The factored metric components equal the brief's forms
+/-- The factored metric components equal the standard forms
 `diag(-(1 - 2M / r), 1 / (1 - 2M / r), r^2, r^2 sin^2 theta)` on the chart. -/
 theorem schMetric_brief_form (M : ℝ) (y : Fin 4 → ℝ) (hr0 : y 1 ≠ 0)
     (h2M : y 1 - 2 * M ≠ 0) (i j : Fin 4) :
@@ -453,8 +443,8 @@ theorem schMetric_fderiv (M : ℝ) (y : Fin 4 → ℝ)
   fin_cases l <;> fin_cases j <;> fin_cases k <;>
     simp [schMetric, hgtt, hgrr, hgth, hgpp]
 
-/-- The standard Schwarzschild Christoffel symbols, as an explicit table
-(Astra's strategy, section 2), in factored form:
+/-- The standard Schwarzschild Christoffel symbols, as an explicit table,
+in factored form:
 `Γ^t_{tr} = Γ^t_{rt} = M / (r (r - 2M))`,
 `Γ^r_{tt} = M (r - 2M) / r^3`,
 `Γ^r_{rr} = -M / (r (r - 2M))`,
@@ -511,17 +501,10 @@ theorem schKoszul_eq_explicit (M : ℝ) (hM : 0 < M) (y : Fin 4 → ℝ)
       schGammaExplicit] <;>
     field_simp [hr0, h2M, hs, h1sq, hsin2, hprod, hrr] <;> ring
 
-#print axioms fderiv_of_coord
-#print axioms fderiv_prod_coord
-#print axioms hasDerivAt_schA
-#print axioms hasDerivAt_schB
-#print axioms schMetric_brief_form
-#print axioms schMetric_fderiv
-#print axioms schKoszul_eq_explicit
 
-/-- Partial derivatives of the explicit Schwarzschild symbols (Astra's
-strategy, section 3). Only the `r` and `theta` directions are nonzero;
-`t` and `phi` derivatives all vanish. -/
+/-- Partial derivatives of the explicit Schwarzschild symbols. Only the
+`r` and `theta` directions can be nonzero; `t` and `phi` derivatives all
+vanish. -/
 theorem schGammaExplicit_fderiv (M : ℝ) (y : Fin 4 → ℝ)
     (hr0 : y 1 ≠ 0) (h2M : y 1 - 2 * M ≠ 0) (hs : Real.sin (y 2) ≠ 0)
     (i k j m : Fin 4) :
@@ -559,15 +542,15 @@ theorem schGammaExplicit_fderiv (M : ℝ) (y : Fin 4 → ℝ)
       fderiv ℝ (fun z => M / ((z 1) * (z 1 - 2 * M))) y (Pi.single m 1) =
         if m = 1 then
           -2 * M * ((y 1) - M) / ((y 1) ^ 2 * (y 1 - 2 * M) ^ 2) else 0 :=
-    fun m => fderiv_of_coord _ _ y 1 m (hasDerivAt_schA M (y 1) hr0 h2M)
+    fun m => fderiv_of_coord _ _ y 1 m (hasDerivAt_sch_a M (y 1) hr0 h2M)
   have hB : ∀ m : Fin 4,
       fderiv ℝ (fun z => M * (z 1 - 2 * M) / (z 1) ^ 3) y (Pi.single m 1) =
         if m = 1 then M * (-2 * (y 1) + 6 * M) / (y 1) ^ 4 else 0 :=
-    fun m => fderiv_of_coord _ _ y 1 m (hasDerivAt_schB M (y 1) hr0)
+    fun m => fderiv_of_coord _ _ y 1 m (hasDerivAt_sch_b M (y 1) hr0)
   have h2Mr : ∀ m : Fin 4,
       fderiv ℝ (fun z => 2 * M - z 1) y (Pi.single m 1) =
         if m = 1 then -1 else 0 :=
-    fun m => fderiv_of_coord _ _ y 1 m (hasDerivAt_2M_sub M (y 1))
+    fun m => fderiv_of_coord _ _ y 1 m (hasDerivAt_2m_sub M (y 1))
   have hinvr : ∀ m : Fin 4,
       fderiv ℝ (fun z => (z 1)⁻¹) y (Pi.single m 1) =
         if m = 1 then -((y 1) ^ 2)⁻¹ else 0 :=
@@ -587,7 +570,7 @@ theorem schGammaExplicit_fderiv (M : ℝ) (y : Fin 4 → ℝ)
             * (2 * Real.sin (y 2) * Real.cos (y 2)) else 0) :=
     fun m => fderiv_prod_coord (fun t => 2 * M - t) (fun t => Real.sin t ^ 2) (-1)
       (2 * Real.sin (y 2) * Real.cos (y 2)) y 1 2 m (by decide)
-      (hasDerivAt_2M_sub M (y 1)) (hasDerivAt_sin_sq (y 2))
+      (hasDerivAt_2m_sub M (y 1)) (hasDerivAt_sin_sq (y 2))
   fin_cases i <;> fin_cases k <;> fin_cases j <;>
     simp [schGammaExplicit, hA, hB, h2Mr, hinvr, hsc, hcot, hGpp] <;>
     by_cases hm1 : m = 1 <;> by_cases hm2 : m = 2 <;> simp [hm1, hm2] <;> ring
@@ -610,13 +593,10 @@ theorem schKoszul_fderiv_eq (M : ℝ) (hM : 0 < M) (y : Fin 4 → ℝ)
     exact schKoszul_eq_explicit M hM z hz1 hz2 i k j
   rw [heq.fderiv_eq]
 
-#print axioms schGammaExplicit_fderiv
-#print axioms schKoszul_fderiv_eq
 
 /-- Schwarzschild Ricci vanishes on the chart `M > 0`, `r > 2M`,
-`sin θ ≠ 0`: `Ric = 0`. Proved per `(j, l)` pair by `fin_cases`,
-expanding each Ricci component into its four Riemann summands and using
-the symbol `fderiv` table (Astra's strategy, section 4). -/
+`sin θ ≠ 0`: `Ric = 0`. Each Ricci component expands into its four
+Riemann summands, which vanish by the symbol `fderiv` table. -/
 theorem schwarzschild_ricci_eq_zero (M : ℝ) (hM : 0 < M) (y : Fin 4 → ℝ)
     (hr : 2 * M < y 1) (hs : Real.sin (y 2) ≠ 0) (j l : Fin 4) :
     ricciComponents 4 (schKoszulGamma M) y j l = 0 := by
@@ -660,17 +640,3 @@ theorem schwarzschild_einstein_eq_zero (M : ℝ) (hM : 0 < M) (y : Fin 4 → ℝ
   simp only [einsteinComponents, schwarzschild_ricci_eq_zero M hM y hr hs, hsc,
     mul_zero, zero_mul, sub_zero]
 
-#print axioms schwarzschild_ricci_eq_zero
-#print axioms schwarzschild_einstein_eq_zero
-#print axioms sch_chart_r_ne_zero
-#print axioms sch_chart_r_sub_ne_zero
-#print axioms hasDerivAt_sq
-#print axioms hasDerivAt_2M_sub
-#print axioms hasDerivAt_sin_sq
-#print axioms hasDerivAt_sincos
-#print axioms hasDerivAt_neg_sincos
-#print axioms hasDerivAt_cot
-#print axioms hasDerivAt_one_div
-#print axioms hasDerivAt_sch_gtt
-#print axioms hasDerivAt_sch_grr
-#print axioms hasDerivAt_neg_schA

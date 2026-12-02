@@ -1,7 +1,14 @@
 /-
 Copyright (c) 2026 Richardson Dackam. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
 
+import PseudoRiemannian.GeneralLeviCivita
+import PseudoRiemannian.LeviCivita
+import Mathlib.Analysis.Calculus.FDeriv.Prod
+
+/-!
 # Curvature for a general non-flat metric on R^n
 
 What is proved here: Riemann, Ricci, and scalar curvature for the Koszul
@@ -17,14 +24,8 @@ shown to be the Koszul field of any metric, so it does not prove that some
 metric has nonzero curvature. The Bianchi identities are not proved here.
 No manifold theory, no Einstein equations, no Kerr content.
 
-Lean 4.36.0, Mathlib v4.36.0.
-
 Convention: `Γ i k j` means `Γ^i_{kj}`, as in `PseudoRiemannian.LeviCivita`.
 -/
-
-import PseudoRiemannian.GeneralLeviCivita
-import PseudoRiemannian.LeviCivita
-import Mathlib.Analysis.Calculus.FDeriv.Prod
 
 open Module Finset
 open scoped BigOperators
@@ -180,7 +181,7 @@ theorem witnessGamma_110 (y : Fin 2 → ℝ) : witnessGamma y 1 1 0 = y 0 := by
 /-- The witness field has nonzero curvature: `R^1_{010} = -1` at the origin.
 The first derivative term is zero, the second is `1`, and the product terms
 are zero, so the total is `0 - 1 + 0 = -1`. -/
-theorem witness_riemann_nonzero :
+theorem witness_riemann_ne_zero :
     riemannComponents 2 witnessGamma 0 1 0 1 0 = -1 := by
   have hfun1 : (fun y : Fin 2 → ℝ => witnessGamma y 1 0 0) = Function.const _ (0 : ℝ) := by
     funext y
@@ -198,18 +199,3 @@ theorem witness_riemann_nonzero :
   rw [hfun1, hfun2, fderiv_const, fderiv_coord_zero, hsum]
   norm_num
 
-#print axioms generalRiemann_eq
-#print axioms generalRicci_eq
-#print axioms generalScalar_eq
-#print axioms riemannComponents_antisymm
-#print axioms riemannComponents_diag
-#print axioms generalRiemann_antisymm
-#print axioms generalRiemann_diag
-#print axioms riemannComponents_flat
-#print axioms ricciComponents_flat
-#print axioms scalarCurvature_flat
-#print axioms fderiv_coord_zero
-#print axioms witnessGamma_at_zero
-#print axioms witnessGamma_100
-#print axioms witnessGamma_110
-#print axioms witness_riemann_nonzero

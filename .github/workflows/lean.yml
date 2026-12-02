@@ -38,6 +38,30 @@ jobs:
           fi
           echo "no sorry"
 
+      - name: Axiom check
+        working-directory: lean-phase1
+        shell: bash
+        run: |
+          set -o pipefail
+          lake env lean test/AxiomCheck.lean 2>&1 | tee axiom.log
+          if grep -n "sorryAx" axiom.log; then
+            echo "sorryAx found, failing"
+            exit 1
+          fi
+          python3 - <<'PYEOF'
+          import re, sys
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          bad = []
+          for line in open("axiom.log"):
+              m = re.search(r"depends on axioms: \[([^\]]*)\]", line)
+              if m:
+                  bad += [a.strip() for a in m.group(1).split(",")
+                          if a.strip() and a.strip() not in allowed]
+          if bad:
+              print("non-standard axioms found:", sorted(set(bad)))
+              sys.exit(1)
+          print("axioms clean")
+          PYEOF
       - name: Report linter warnings
         working-directory: lean-phase1
         run: |

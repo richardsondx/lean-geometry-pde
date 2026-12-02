@@ -1,13 +1,7 @@
 /-
-Multi-index type for the parameterized Sobolev carrier, v02.
-Run: stage2-mathlib-geometry-phase3-embeddings-01.
-Baseline: Mathlib v4.36.0, commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
-
-A multi-index `α : Fin n → Fin (k + 1)` with `∑ i, (α i : ℕ) ≤ k` names one
-partial derivative `D^α`. At `k = 1` the type has exactly `n + 1` elements: the
-zero multi-index and the `n` coordinate increments, matching the old
-`Fin (n + 1)` product of the slice. No analysis, no measure, no derivative
-lives in this file.
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
 -/
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Defs
@@ -16,6 +10,16 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Sets
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fin.Basic
+
+/-!
+Multi-index type for the parameterized Sobolev carrier.
+
+A multi-index `α : Fin n → Fin (k + 1)` with `∑ i, (α i : ℕ) ≤ k` names one
+partial derivative `D^α`. At `k = 1` the type has exactly `n + 1` elements: the
+zero multi-index and the `n` coordinate increments, matching the old
+`Fin (n + 1)` product of the slice. No analysis, no measure, no derivative
+lives in this file.
+-/
 
 /-- The multi-index type: tuples of `n` naturals below `k + 1` whose sum is at
 most `k`. -/
@@ -90,7 +94,7 @@ theorem stepFn_sum (α : MultiIndex n k) (i : Fin n) (h : α.order < k) :
     have hji : j ≠ i := by
       simpa using (Finset.mem_erase.mp hj).1
     simp [hji]
-  rw [hcongr, if_pos rfl]
+  rw [hcongr, ite_eq_left rfl]
   omega
 
 /-- One step in direction `i`: add a unit vector to a multi-index of order

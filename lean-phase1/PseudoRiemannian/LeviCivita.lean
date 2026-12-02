@@ -18,12 +18,10 @@ symbols `Γ = 0` are torsion-free and metric-compatible, and they are constructe
 the metric interface `PseudoRiemannianMetric` alone, with no `RiemannianBundle`
 assumption anywhere in this file. The Minkowski case is the compiled example
 `minkowski_leviCivita`. Riemann, Ricci and scalar curvature are defined here as
-coordinate components from `Γ` and its partial derivatives, using the formula
-confirmed by Astra (call 1, astra-log-phase1-build.md):
+coordinate components from `Γ` and its partial derivatives, using the
+standard formula:
 `R^i_jkl = ∂_k Γ^i_lj - ∂_l Γ^i_kj + Σ_m (Γ^i_km Γ^m_lj - Γ^i_lm Γ^m_kj)`,
 `Ric_jl = Σ_i R^i_jil`, scalar `= Σ_{j,l} g^{jl} Ric_jl` with the inverse metric.
-
-Novelty tier: Tier 2, incremental API. This is new formalisation, not a research result.
 
 What is NOT proved here: a Levi-Civita connection on a general manifold, for a
 non-constant metric, or for a general (p, q) metric field. Upstream Mathlib v4.36.0
@@ -35,7 +33,6 @@ so it cannot supply an indefinite connection, and this file does not claim to re
 it in general. Uniqueness of the connection in general is also not proved here.
 No Sobolev theory, no Einstein equations, no Kerr content.
 
-Lean 4.36.0, Mathlib v4.36.0.
 
 Convention: `Γ i k j` means `Γ^i_{kj}`, so `∇_{∂_k} ∂_j = Σ_i Γ^i_{kj} ∂_i`.
 Torsion-free is symmetry of `Γ` in its two lower indices. Metric-compatible is the
@@ -77,8 +74,8 @@ theorem flatChristoffel_torsionFree (n : ℕ) (x : Fin n → ℝ) :
 particular with the constant field of any `PseudoRiemannianMetric` on `Fin n → ℝ`.
 Both sides of the compatibility identity are zero: the metric does not vary, and
 every `Γ` term is zero. -/
-theorem flatChristoffel_metricCompatible {n p q : ℕ}
-    (g : PseudoRiemannianMetric (Fin n → ℝ) p q) :
+theorem flatChristoffel_metricCompatible {n : ℕ}
+    (g : PseudoRiemannianMetric (Fin n → ℝ)) :
     ∀ x, IsMetricCompatible n g.constantComponents (flatChristoffel n x) := by
   intro x y i j k
   have h1 : (fun z : Fin n → ℝ => g.constantComponents z i j)
@@ -88,9 +85,8 @@ theorem flatChristoffel_metricCompatible {n p q : ℕ}
 
 /-- The Levi-Civita connection of the Minkowski metric, constructed from the metric
 interface alone: the flat symbols, which are torsion-free and metric-compatible.
-No `RiemannianBundle` assumption is used. This is the compiled example Astra's
-hostile review demanded. Scope: constant metric on `R^4` only; general-manifold
-Levi-Civita existence is not claimed. -/
+No `RiemannianBundle` assumption is used. Scope: constant metric on `R^4`
+only; general-manifold Levi-Civita existence is not claimed. -/
 theorem minkowski_leviCivita :
     ∃ Γ : (Fin 4 → ℝ) → ChristoffelSymbols 4,
       (∀ x, IsTorsionFree (Γ x)) ∧

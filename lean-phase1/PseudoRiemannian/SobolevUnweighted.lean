@@ -1,15 +1,9 @@
 /-
-SobolevUnweighted.lean — the unit-weight specialization of the carrier.
-Run: stage2-mathlib-geometry-phase3-embeddings-01.
-Baseline: Mathlib v4.36.0, commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
-
-`Wkp n k p Ω` is the carrier with `W = SobolevWeight.one`; `Hk n k Ω` is
-its `p = 2` case. The unit-weight component measure is propositionally (not
-definitionally) the restricted domain measure, so this file exposes the
-`LinearIsometryEquiv` between the two `Lp` types; no proof below relies on
-`rfl` for that measure equality. The `LocalControl` instance for the unit
-weight is `localControl_one` in SobolevWeight.lean.
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
 -/
+
 import Mathlib.MeasureTheory.Function.LpSpace.Basic
 import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
@@ -22,8 +16,20 @@ import Mathlib.Analysis.Distribution.DerivNotation
 import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
 import Mathlib.Analysis.Normed.Operator.Extend
 import Mathlib.Topology.DenseEmbedding
+import Mathlib.Topology.MetricSpace.Bounded
 import PseudoRiemannian.SobolevSpace
 import PseudoRiemannian.SobolevWeight
+
+/-!
+SobolevUnweighted.lean — the unit-weight specialization of the carrier.
+
+`Wkp n k p Ω` is the carrier with `W = SobolevWeight.one`; `Hk n k Ω` is
+its `p = 2` case. The unit-weight component measure is propositionally (not
+definitionally) the restricted domain measure, so this file exposes the
+`LinearIsometryEquiv` between the two `Lp` types; no proof below relies on
+`rfl` for that measure equality. The `IsLocalControl` instance for the unit
+weight is `localControl_one` in SobolevWeight.lean.
+-/
 
 open MeasureTheory
 open TopologicalSpace
@@ -336,6 +342,51 @@ theorem integral_mul_lineDeriv_eq_neg {n : ℕ} {φ : TestFunction (⊤ : Opens 
   rw [huniq, ← integral_neg]
   exact integral_congr_ae (Filter.Eventually.of_forall fun x => neg_mul _ _)
 
-end PseudoRiemannian
+/-- The measure congruence for the unit weight: `Lp` over the weighted
+measure `(SobolevWeight.one).measure α` is the same space as `Lp` over the
+restricted volume. The proof goes through `SobolevWeight.measure_one` and
+the `withDensity 1` computation, then transport by the measure equality;
+it is never proved by `rfl`, because the two measures are equal only by
+that computation, not definitionally. -/
+noncomputable def lpCongrMeasure {n k : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin n))} (α : MultiIndex n k) :
+    Lp ℝ p ((SobolevWeight.one (n := n) (k := k) (Ω := Ω)).measure α) ≃ₗᵢ[ℝ]
+      Lp ℝ p (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin n)))) := by
+  have h : (SobolevWeight.one (n := n) (k := k) (Ω := Ω)).measure α =
+      volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin n))) :=
+    SobolevWeight.measure_one α
+  rw [h]
+  exact LinearIsometryEquiv.refl ℝ _
 
-#print axioms PseudoRiemannian.lpOne_measure_eq
+/-- W^{1,2} on an open domain in `ℝ³`, unweighted: the bounded-domain case.
+Boundedness is a property of the chosen domain, witnessed by the concrete
+ball instance below. -/
+abbrev W12Domain (Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3))) :=
+  Hk 3 1 Ω
+
+/-- The unit ball in `ℝ³`, as an open set: the concrete bounded domain. -/
+def unitBall3 : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 3)) :=
+  ⟨Metric.ball 0 1, Metric.isOpen_ball⟩
+
+theorem unitBall3_bounded :
+    Bornology.IsBounded (unitBall3 : Set (EuclideanSpace ℝ (Fin 3))) :=
+  Metric.isBounded_ball
+
+/-- W^{1,2} on the unit ball in `ℝ³`, unweighted. -/
+abbrev W12Ball := W12Domain unitBall3
+
+/-- W^{1,2} on the unit ball is complete: the carrier's completeness,
+specialized to the unit weight at `p = 2`. -/
+noncomputable instance w12BallCompleteSpace : CompleteSpace W12Ball :=
+  inferInstance
+
+/-- W^{1,2} on the unit ball is a closed subspace of the ambient sum: the
+carrier's closedness, specialized to the unit weight at `p = 2`. -/
+theorem w12Ball_isClosed :
+    IsClosed ((sobolevSpace 3 1 2 unitBall3
+      (SobolevWeight.one (n := 3) (k := 1) (Ω := unitBall3))) :
+      Set (SobolevAmbient 3 1 2 unitBall3
+        (SobolevWeight.one (n := 3) (k := 1) (Ω := unitBall3)))) :=
+  sobolevSpace_isClosed
+
+end PseudoRiemannian

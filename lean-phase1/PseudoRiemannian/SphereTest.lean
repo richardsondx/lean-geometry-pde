@@ -27,15 +27,11 @@ nonzero (sectional curvature 1, scalar curvature 2), not just `0 = 0` on flat
 space. The symbols vanish at the origin, so the Riemann components come
 entirely from the symbol derivatives.
 
-Novelty tier: Tier 2, incremental API. This is new formalisation, not a
-research result.
-
 What is NOT proved here: curvature of a general manifold, curvature away from
 the origin of this chart, the Einstein equations, and no Kerr content. Only
 one point of one chart of one surface is covered, for the linearised symbols
 above.
 
-Lean 4.36.0, Mathlib v4.36.0.
 -/
 
 @[expose] public section
@@ -114,6 +110,3 @@ theorem sphere_scalar_at_zero :
     scalarCurvature 2 sphereChristoffel sphereInverseMetric 0 = 2 := by
   simp [scalarCurvature, sphere_ricci_at_zero, sphereInverseMetric]
 
-#print axioms sphere_ricci_at_zero
-#print axioms sphere_scalar_at_zero
-#print axioms sphere_riemann_at_zero

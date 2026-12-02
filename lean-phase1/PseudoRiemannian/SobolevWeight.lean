@@ -1,16 +1,7 @@
 /-
-Sobolev weights for the parameterized carrier, v02.
-Run: stage2-mathlib-geometry-phase3-embeddings-01.
-Baseline: Mathlib v4.36.0, commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
-
-A `SobolevWeight` bundles one density `w α` per multi-index with its four
-interface facts: measurability, almost-everywhere positivity, almost-everywhere
-finiteness, and local integrability [v02]. Local integrability is load
-bearing: it puts every test function inside `Lp ℝ p (W.measure α)`.
-`LocalControl` is a separate `Prop` class because it depends on `p` while the
-weight does not; it bounds unweighted `L¹` norms on compact sets by weighted
-`Lp` norms. The unit weight discharges it by the finite-measure comparison
-of `Lp` norms.
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
 -/
 
 import Mathlib.Topology.Sets.Opens
@@ -24,6 +15,19 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 import PseudoRiemannian.MultiIndex
+
+/-!
+Sobolev weights for the parameterized carrier.
+
+A `SobolevWeight` bundles one density `w α` per multi-index with its four
+interface facts: measurability, almost-everywhere positivity, almost-everywhere
+finiteness, and local integrability [v02]. Local integrability is load
+bearing: it puts every test function inside `Lp ℝ p (W.measure α)`.
+`IsLocalControl` is a separate `Prop` class because it depends on `p` while the
+weight does not; it bounds unweighted `L¹` norms on compact sets by weighted
+`Lp` norms. The unit weight discharges it by the finite-measure comparison
+of `Lp` norms.
+-/
 
 open MeasureTheory
 open scoped ENNReal
@@ -45,7 +49,7 @@ structure SobolevWeight (n k : ℕ) (Ω : TopologicalSpace.Opens (EuclideanSpace
     0 < w α x
   finite_ae : ∀ α, ∀ᵐ x ∂(volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin n)))),
     w α x < ⊤
-  locallyIntegrable : ∀ α,
+  locally_integrable : ∀ α,
     LocallyIntegrable (w α) (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin n))))
 
 namespace SobolevWeight
@@ -63,7 +67,7 @@ def one : SobolevWeight n k Ω where
   measurable := fun _ => measurable_const
   pos_ae := fun _ => Filter.Eventually.of_forall fun _ => by simp
   finite_ae := fun _ => Filter.Eventually.of_forall fun _ => by simp
-  locallyIntegrable := fun _ => locallyIntegrable_const_eNorm (by simp : ‖(1 : ℝ≥0∞)‖ₑ ≠ ⊤)
+  locally_integrable := fun _ => locallyIntegrable_const_eNorm (by simp : ‖(1 : ℝ≥0∞)‖ₑ ≠ ⊤)
 
 /-- The unit-weight component measure is the domain measure. -/
 theorem measure_one (α : MultiIndex n k) :
@@ -76,7 +80,7 @@ end SobolevWeight
 /-- Local control: on every compact `K ⊆ Ω`, the unweighted `L¹` norm on `K`
 is bounded by a finite constant times the weighted `Lp` norm. This is data of
 the carrier, a hypothesis, not a proved lemma here. -/
-class LocalControl (W : SobolevWeight n k Ω) (p : ℝ≥0∞) : Prop where
+class IsLocalControl (W : SobolevWeight n k Ω) (p : ℝ≥0∞) : Prop where
   bound : ∀ (K : Set (EuclideanSpace ℝ (Fin n))), IsCompact K →
     K ⊆ (Ω : Set (EuclideanSpace ℝ (Fin n))) → ∀ α : MultiIndex n k,
     ∃ C : ℝ≥0, ∀ f : Lp ℝ p (W.measure α),
@@ -88,7 +92,7 @@ of `Lp` norms (`L¹(K) ≤ vol(K)^{1 - 1/p} · Lp(K)`) and monotonicity of the
 `Lp` norm under restriction. -/
 instance localControl_one {n k : ℕ} {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin n))}
     (p : ℝ≥0∞) [Fact (1 ≤ p)] :
-    LocalControl (SobolevWeight.one (n := n) (k := k) (Ω := Ω)) p where
+    IsLocalControl (SobolevWeight.one (n := n) (k := k) (Ω := Ω)) p where
   bound K hK hKΩ α := by
     have hvolK : volume K < ⊤ := hK.measure_lt_top
     refine ⟨(volume K).toNNReal ^ (1 - 1 / p.toReal), fun f => ?_⟩

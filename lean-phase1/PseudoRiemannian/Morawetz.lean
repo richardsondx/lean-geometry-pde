@@ -1,5 +1,13 @@
 /-
-Energy and Morawetz quantities for the Phase 5 decay scaffolding.
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
+
+import PseudoRiemannian.SobolevSlice
+
+/-!
+Energy and Morawetz quantities for the wave decay estimates.
 
 Exact statements proved in this file:
 - `energy_nonneg`, `energy_eq_zero`, `energy_smul`, `energy_add_le`: the
@@ -15,7 +23,7 @@ Exact statements proved in this file:
   `radialWeight r * ∑ i, (g i) ^ 2` is nonnegative for `r ≥ 0` and bounded by
   the unweighted sum `∑ i, (g i) ^ 2`.
 
-Novelty tier: Tier 2. These are elementary quantities built on the
+The quantities here are the ones the decay argument uses on the
 W^{1,2} slice of `SobolevSlice.lean`: a quadratic energy, a monotone radial
 weight, and weighted derivative sums. They are new formalizations of standard
 flat-space bookkeeping, not new mathematics.
@@ -26,7 +34,7 @@ in Evans, Partial Differential Equations, 2010, and the lecture notes on
 dispersive estimates for the wave equation). The weight `r / (1 + r)` is the
 usual bounded radial multiplier weight, monotone and saturating at `1`.
 
-Bottleneck gap: the Phase 5 decay scaffolding needs named, proved energy and
+The decay argument needs named, proved energy and
 Morawetz quantities before any decay statement can be written down. This file
 supplies exactly those quantities and their flat weighted bounds, and nothing
 more.
@@ -44,12 +52,10 @@ estimate for the wave equation, any decay of solutions, or any part of Kerr
 stability. The wave equation itself is not stated here, and no spacetime
 integral appears. Those remain open.
 
-Lean integrity audit: zero placeholders, no axiom beyond propext,
-Classical.choice, Quot.sound. Every new theorem below carries a #print axioms
-line; the outputs are to be recorded by the coordinator build.
+Every theorem in this file depends only on the standard axioms `propext`,
+`Classical.choice`, and `Quot.sound`; the axiom check is run from
+`test/AxiomCheck.lean`.
 -/
-
-import PseudoRiemannian.SobolevSlice
 
 open MeasureTheory
 
@@ -96,8 +102,9 @@ theorem energy_add_le (x y : sobolevSpace n) :
   unfold energy
   linarith [h2, h3]
 
-/-- The radial weight `r / (1 + r)`: bounded, monotone, saturating at `1`.
-This is the usual bounded radial multiplier weight for Morawetz estimates. -/
+/-- The radial weight `r / (1 + r)`: on `[0, ∞)` it is nonnegative, bounded
+by `1`, and monotone, tending to `1` as `r → ∞`. This is the usual bounded
+radial multiplier weight for Morawetz estimates. -/
 def radialWeight (r : ℝ) : ℝ := r / (1 + r)
 
 /-- The radial weight is nonnegative on `[0, ∞)`. -/
@@ -199,15 +206,3 @@ theorem morawetzDensity_le (r : ℝ) (g : Fin n → ℝ) (hr : 0 ≤ r) :
 
 end
 
-#print axioms energy_nonneg
-#print axioms energy_eq_zero
-#print axioms energy_smul
-#print axioms energy_add_le
-#print axioms radialWeight_nonneg
-#print axioms radialWeight_lt_one
-#print axioms radialWeight_zero
-#print axioms radialWeight_mono
-#print axioms morawetzFunctional_nonneg
-#print axioms morawetzFunctional_le_two_mul_energy
-#print axioms morawetzDensity_nonneg
-#print axioms morawetzDensity_le

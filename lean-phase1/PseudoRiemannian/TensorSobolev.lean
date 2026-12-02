@@ -1,7 +1,15 @@
 /-
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
+
+import PseudoRiemannian.SobolevSlice
+import Mathlib.Analysis.Normed.Lp.PiLp
+import Mathlib.Analysis.InnerProductSpace.PiL2
+
+/-!
 Tensor Sobolev spaces on R^n, componentwise.
-Run: stage2-mathlib-geometry-phase3-tensor-sobolev-01.
-Baseline: Mathlib v4.36.0, commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
 
 Exact statements proved in this file:
 - `TensorSobolevSpace (n k : ℕ)`: a tensor field of `k` components, each in
@@ -23,7 +31,6 @@ Exact statements proved in this file:
   relation is closed under zero, addition, and scalar multiplication of
   tensor fields.
 
-Novelty tier: Tier 2. Sobolev spaces of tensor fields, componentwise on R^n,
 are a new formalization of known analysis in Lean. Nothing here claims a new
 mathematical result.
 
@@ -38,14 +45,10 @@ general manifold — with charts, transition maps, and a bundle metric — is ou
 of scope for this file and is still open. No claim is made about manifolds,
 embeddings, traces, or Poincare inequalities for tensor fields.
 
-Lean integrity audit: zero placeholders, no axiom beyond propext,
-Classical.choice, Quot.sound. Every new theorem below carries a #print axioms
-line, and the outputs are recorded in the subagent report.
+Every theorem in this file depends only on the standard axioms `propext`,
+`Classical.choice`, and `Quot.sound`; the axiom check is run from
+`test/AxiomCheck.lean`.
 -/
-
-import PseudoRiemannian.SobolevSlice
-import Mathlib.Analysis.Normed.Lp.PiLp
-import Mathlib.Analysis.InnerProductSpace.PiL2
 
 open MeasureTheory
 
@@ -189,16 +192,3 @@ theorem tensorSobolev_hasWeakDeriv_smul {n k : ℕ} (c : ℝ) (x : TensorSobolev
 
 end
 
-#print axioms tensorSobolevFun
-#print axioms tensorSobolevDeriv
-#print axioms tensorSobolev_norm_eq
-#print axioms tensorSobolev_norm_nonneg
-#print axioms tensorSobolev_norm_eq_zero
-#print axioms tensorSobolev_norm_add_le
-#print axioms tensorSobolev_norm_smul
-#print axioms tensorSobolevCompleteSpace
-#print axioms tensorSobolevInnerProductSpace
-#print axioms tensorSobolev_hasWeakDeriv
-#print axioms tensorSobolev_hasWeakDeriv_zero
-#print axioms tensorSobolev_hasWeakDeriv_add
-#print axioms tensorSobolev_hasWeakDeriv_smul

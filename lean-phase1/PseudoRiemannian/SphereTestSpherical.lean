@@ -37,12 +37,9 @@ This is the discriminating test the stereographic test could not be: at
 `ΓΓ` products in `riemannComponents` are genuinely nonzero — for example
 `R^θ_{φθφ}` has derivative part `0` and `ΓΓ` part `+1 / 2` — and deleting
 the `ΓΓ` sum from `riemannComponents` makes the Riemann and Ricci statements
-fail (see the deletion check in the generator log). The scalar value `2`
+fail. The scalar value `2`
 itself does not detect the deletion: it is ΓΓ-blind identically in θ, so
 discrimination lives in the Riemann and Ricci statements, not in the scalar.
-
-Novelty tier: Tier 2, incremental API. This is new formalisation, not a
-research result.
 
 What is NOT proved here: curvature of a general manifold, the Einstein
 equations, and no Kerr content. Only the unit 2-sphere, in this one
@@ -61,7 +58,6 @@ at `x = y` with `Γ = Γ(y)`, the symbols derived from the metric at `y`. That i
 `sphKoszul_metricCompatible_pointwise`. Nothing here claims the same form
 works for a general non-constant connection.
 
-Lean 4.36.0, Mathlib v4.36.0.
 -/
 
 @[expose] public section
@@ -404,10 +400,3 @@ theorem sphKoszul_scalar_at_point :
     div_pow, Real.sq_sqrt]
   norm_num
 
-#print axioms sphKoszul_eq_explicit
-#print axioms sphKoszul_torsionFree
-#print axioms sphKoszul_metricCompatible_pointwise
-#print axioms sphInvMetric_at_point
-#print axioms sphKoszul_riemann
-#print axioms sphKoszul_ricci_at_point
-#print axioms sphKoszul_scalar_at_point

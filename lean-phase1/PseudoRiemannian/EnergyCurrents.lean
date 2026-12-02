@@ -1,4 +1,24 @@
 /-
+Copyright (c) 2026 Richardson Dackam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Richardson Dackam
+-/
+
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Pow
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import Mathlib.Analysis.Calculus.LineDeriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Mathlib.Analysis.Normed.Lp.PiLp
+
+/-!
 Energy currents and the divergence identity for the wave equation on flat
 Minkowski space `ℝ × EuclideanSpace ℝ (Fin 3)`.
 
@@ -20,17 +40,16 @@ Exact statements proved in this file:
   each slice.
 - `integral_identity`: hence, for such fields, `∫ ∂t J⁰ = ∫ (∂t U)(□U)` at
   every time.
-- `energy_nonneg`: the energy `E(t) = ∫ J⁰` is nonnegative.
-- `energy_eq_zero`: if `E(t) = 0` then `∂t U = 0` and `∇U = 0` almost
+- `energyAt_nonneg`: the energy `E(t) = ∫ J⁰` is nonnegative.
+- `energyAt_eq_zero`: if `E(t) = 0` then `∂t U = 0` and `∇U = 0` almost
   everywhere (in the spatial variable) at that time.
 
-Novelty tier: Tier 2. These are new formalizations of known classical analysis
-(the energy identity for the wave equation, Evans, Partial Differential
-Equations, 2010, Chapter 2 and Chapter 7). They are the first verified step of
-Phase 3, "Energy currents and divergence theorem on Lorentzian domains", not
-the phase.
+These are new formalizations of known classical analysis (the energy
+identity for the wave equation, Evans, Partial Differential
+Equations, 2010, Chapter 2 and Chapter 7).
 
-Limit: flat Minkowski space only, smooth (`C^2`) fields with uniform compact
+Limit: flat Minkowski space only, twice continuously differentiable (`C^2`)
+fields with uniform compact
 spatial support only. There is no general Lorentzian manifold here, no
 divergence theorem on a curved spacetime, and no `W^{1,2}` energy estimate:
 the finished `W^{1,2}` slice in `PseudoRiemannian/SobolevSlice.lean` is cited
@@ -39,24 +58,10 @@ Differentiating the energy in time (which would need differentiating under
 the integral sign) is not attempted; the integral identity is a fixed-time
 spatial identity.
 
-Lean integrity audit: zero placeholders, no axiom beyond propext,
-Classical.choice, Quot.sound. Every new theorem and definition below carries
-a `#print axioms` line, and the outputs are recorded in the report.
+Every theorem in this file depends only on the standard axioms `propext`,
+`Classical.choice`, and `Quot.sound`; the axiom check is run from
+`test/AxiomCheck.lean`.
 -/
-
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Calculus.FDeriv.Pow
-import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.Analysis.Normed.Lp.PiLp
 
 open MeasureTheory
 open Filter
@@ -106,7 +111,7 @@ noncomputable def dtEnergyDensity (U : Spacetime → ℝ) (p : Spacetime) : ℝ 
   fderiv ℝ (fun q => energyDensity U q) p timeDir
 
 /-- Energy `E(t) = ∫ J⁰(t, x) dx` at time `t`. -/
-noncomputable def energy (U : Spacetime → ℝ) (t : ℝ) : ℝ :=
+noncomputable def energyAt (U : Spacetime → ℝ) (t : ℝ) : ℝ :=
   ∫ x, energyDensity U (t, x)
 
 /-- Uniform compact spatial support: one compact set `K` contains the spatial
@@ -169,8 +174,8 @@ lemma fderiv_dtU_apply (hU : ContDiff ℝ 2 U) (p v : Spacetime) :
   have h2 := congrArg (fun L : Spacetime →L[ℝ] ℝ => L v) h
   have hconst : fderiv ℝ (fun _ : Spacetime => timeDir) p = 0 := fderiv_const_apply timeDir
   rw [hconst] at h2
-  simp only [ContinuousLinearMap.comp_zero, ContinuousLinearMap.zero_apply,
-    ContinuousLinearMap.flip_apply, ContinuousLinearMap.add_apply, zero_add] at h2
+  simp only [ContinuousLinearMap.comp_zero, zero_apply,
+    ContinuousLinearMap.flip_apply, add_apply, zero_add] at h2
   exact h2
 
 /-- The derivative of `∂i U`, applied to a direction `v`, is the second
@@ -185,8 +190,8 @@ lemma fderiv_dU_apply (hU : ContDiff ℝ 2 U) (p v : Spacetime) (i : Fin 3) :
   have hconst : fderiv ℝ (fun _ : Spacetime => spaceDir i) p = 0 :=
     fderiv_const_apply (spaceDir i)
   rw [hconst] at h2
-  simp only [ContinuousLinearMap.comp_zero, ContinuousLinearMap.zero_apply,
-    ContinuousLinearMap.flip_apply, ContinuousLinearMap.add_apply, zero_add] at h2
+  simp only [ContinuousLinearMap.comp_zero, zero_apply,
+    ContinuousLinearMap.flip_apply, add_apply, zero_add] at h2
   exact h2
 
 /-- Mixed partials commute for a `C^2` field: `∂t ∂i U = ∂i ∂t U`. This is
@@ -255,8 +260,8 @@ theorem divergence_identity (hU : ContDiff ℝ 2 U) (p : Spacetime) :
       rw [hf1] at h
       exact h
     have happ := congrArg (fun L : Spacetime →L[ℝ] ℝ => L timeDir) hf0
-    simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
-      ContinuousLinearMap.sum_apply, smul_eq_mul] at happ
+    simp only [smul_apply, add_apply,
+      sum_apply, smul_eq_mul] at happ
     rw [fderiv_dtU_apply hU p timeDir] at happ
     simp only [fderiv_dU_apply hU] at happ
     -- `happ` is now the desired equation up to the factor `1/2`.
@@ -289,8 +294,8 @@ theorem divergence_identity (hU : ContDiff ℝ 2 U) (p : Spacetime) :
           + dU U i p * fderiv ℝ (fderiv ℝ U) p (spaceDir i) timeDir) := by
       intro i
       have h := congrArg (fun L : Spacetime →L[ℝ] ℝ => L (spaceDir i)) (hJi i)
-      simp only [ContinuousLinearMap.neg_apply, ContinuousLinearMap.add_apply,
-        ContinuousLinearMap.smul_apply, smul_eq_mul] at h
+      simp only [neg_apply, add_apply,
+        smul_apply, smul_eq_mul] at h
       rw [fderiv_dU_apply hU p (spaceDir i) i, fderiv_dtU_apply hU p (spaceDir i)] at h
       exact h
     unfold divCurrent
@@ -408,7 +413,7 @@ lemma dtEnergyDensity_eq_zero_of_not_mem {K : Set (EuclideanSpace ℝ (Fin 3))}
   have h0 : fderiv ℝ (0 : Spacetime → ℝ) (t, x) = 0 := by simp
   show fderiv ℝ (fun q => energyDensity U q) (t, x) timeDir = 0
   rw [h, h0]
-  exact ContinuousLinearMap.zero_apply _
+  exact zero_apply _
 
 /-- The divergence of the current vanishes outside the support set. -/
 lemma divCurrent_eq_zero_of_not_mem {K : Set (EuclideanSpace ℝ (Fin 3))}
@@ -430,7 +435,7 @@ lemma divCurrent_eq_zero_of_not_mem {K : Set (EuclideanSpace ℝ (Fin 3))}
   have h0 : fderiv ℝ (0 : Spacetime → ℝ) (t, x) = 0 := by simp
   show fderiv ℝ (fun q => energyCurrent U i q) (t, x) (spaceDir i) = 0
   rw [h, h0]
-  exact ContinuousLinearMap.zero_apply _
+  exact zero_apply _
 
 /-- Compact support from a support inclusion into a compact set. -/
 lemma hasCompactSupport_of_support_subset {X : Type*} [TopologicalSpace X] [T2Space X]
@@ -501,7 +506,7 @@ lemma hasCompactSupport_divSummand_slice (hK : UniformlyCompactlySupported U) (t
     have h0 : fderiv ℝ (0 : Spacetime → ℝ) (t, x) = 0 := by simp
     show fderiv ℝ (fun q => energyCurrent U i q) (t, x) (spaceDir i) = 0
     rw [h, h0]
-    exact ContinuousLinearMap.zero_apply _)
+    exact zero_apply _)
 
 end Support
 
@@ -855,8 +860,8 @@ section Energy
 variable {U : Spacetime → ℝ}
 
 /-- The energy is nonnegative. -/
-theorem energy_nonneg (hU : ContDiff ℝ 2 U) (t : ℝ) : 0 ≤ energy U t := by
-  unfold energy
+theorem energyAt_nonneg (hU : ContDiff ℝ 2 U) (t : ℝ) : 0 ≤ energyAt U t := by
+  unfold energyAt
   apply integral_nonneg_of_ae
   filter_upwards with x
   unfold energyDensity
@@ -868,8 +873,8 @@ theorem energy_nonneg (hU : ContDiff ℝ 2 U) (t : ℝ) : 0 ≤ energy U t := by
 
 /-- If the energy vanishes at time `t`, then `∂t U` and every `∂i U` vanish
 almost everywhere in space at that time. -/
-theorem energy_eq_zero (hU : ContDiff ℝ 2 U) (hK : UniformlyCompactlySupported U)
-    (t : ℝ) (hE : energy U t = 0) :
+theorem energyAt_eq_zero (hU : ContDiff ℝ 2 U) (hK : UniformlyCompactlySupported U)
+    (t : ℝ) (hE : energyAt U t = 0) :
     (fun x => dtU U (t, x)) =ᵐ[volume] 0 ∧
       ∀ i : Fin 3, (fun x => dU U i (t, x)) =ᵐ[volume] 0 := by
   have hnn : (0 : EuclideanSpace ℝ (Fin 3) → ℝ) ≤ᵐ[volume]
@@ -917,63 +922,3 @@ end Energy
 
 end
 
-#print axioms divergence_identity
-#print axioms integral_deriv_eq_zero_of_compactSupport
-#print axioms integral_div_current_eq_zero
-#print axioms integral_identity
-#print axioms energy_nonneg
-#print axioms energy_eq_zero
-#print axioms dtU
-#print axioms dU
-#print axioms energyDensity
-#print axioms energyCurrent
-#print axioms waveOp
-#print axioms divCurrent
-#print axioms dtEnergyDensity
-#print axioms energy
-#print axioms UniformlyCompactlySupported
-#print axioms contDiff_one_fderiv
-#print axioms contDiff_one_dtU
-#print axioms contDiff_one_dU
-#print axioms contDiff_one_energyCurrent
-#print axioms contDiff_one_energyDensity
-#print axioms differentiableAt_dtU
-#print axioms differentiableAt_dU
-#print axioms fderiv_dtU_apply
-#print axioms fderiv_dU_apply
-#print axioms mixed_partial_eq
-#print axioms fderiv_eq_zero_of_eventuallyEq_zero
-#print axioms eventuallyEq_zero_of_not_mem
-#print axioms dtU_eq_zero_of_not_mem
-#print axioms dU_eq_zero_of_not_mem
-#print axioms energyDensity_eq_zero_of_not_mem
-#print axioms fderiv_dtU_eq_zero_of_not_mem
-#print axioms fderiv_dU_eq_zero_of_not_mem
-#print axioms waveOp_eq_zero_of_not_mem
-#print axioms dtEnergyDensity_eq_zero_of_not_mem
-#print axioms divCurrent_eq_zero_of_not_mem
-#print axioms hasCompactSupport_of_support_subset
-#print axioms hasCompactSupport_energyDensity_slice
-#print axioms hasCompactSupport_dtEnergyDensity_slice
-#print axioms hasCompactSupport_divCurrent_slice
-#print axioms hasCompactSupport_mul_dtU_waveOp_slice
-#print axioms hasCompactSupport_divSummand_slice
-#print axioms continuous_dtU
-#print axioms continuous_dU
-#print axioms continuous_energyCurrent
-#print axioms continuous_energyDensity
-#print axioms continuous_dtEnergyDensity_slice
-#print axioms continuous_waveOp_slice
-#print axioms continuous_divCurrent_slice
-#print axioms continuous_divSummand_slice
-#print axioms integrable_energyDensity_slice
-#print axioms integrable_dtEnergyDensity_slice
-#print axioms integrable_divCurrent_slice
-#print axioms integrable_mul_dtU_waveOp_slice
-#print axioms integrable_divSummand_slice
-#print axioms sliceFun
-#print axioms contDiff_one_sliceFun
-#print axioms deriv_sliceFun
-#print axioms toLp_insertNth
-#print axioms hasCompactSupport_sliceFun
-#print axioms integral_divSummand_eq_zero
