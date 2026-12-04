@@ -27,6 +27,7 @@ import PseudoRiemannian.SobolevEmbeddingClosure
 import PseudoRiemannian.SobolevHilbert
 import PseudoRiemannian.SobolevSlice
 import PseudoRiemannian.WeakDerivAlgebra
+import PseudoRiemannian.WeakDerivConst
 import PseudoRiemannian.SobolevSpace
 import PseudoRiemannian.SobolevTrace
 import PseudoRiemannian.SobolevUnweighted
