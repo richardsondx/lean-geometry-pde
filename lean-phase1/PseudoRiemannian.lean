@@ -6,6 +6,7 @@ Authors: Richardson Dackam
 
 import PseudoRiemannian.BundleMetric
 import PseudoRiemannian.DecayScaffolding
+import PseudoRiemannian.DiffForms
 import PseudoRiemannian.Einstein
 import PseudoRiemannian.EnergyCurrents
 import PseudoRiemannian.GeneralCurvature
