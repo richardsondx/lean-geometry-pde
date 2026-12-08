@@ -28,6 +28,7 @@ import PseudoRiemannian.SobolevHilbert
 import PseudoRiemannian.SobolevSlice
 import PseudoRiemannian.WeakDerivAlgebra
 import PseudoRiemannian.WeakDerivConst
+import PseudoRiemannian.ExtDerivZero
 import PseudoRiemannian.SobolevSpace
 import PseudoRiemannian.SobolevTrace
 import PseudoRiemannian.SobolevUnweighted
